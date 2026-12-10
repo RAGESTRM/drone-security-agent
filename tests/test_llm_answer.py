@@ -53,3 +53,11 @@ def test_context_lists_charging_periods_as_blind_spots(idx):
     assert all("camera off" in l for l in docks)
     assert not any(l.startswith("DOCK 00:00-00:01") for l in docks)   # startup record dropped
     assert any(i.startswith("T") for i in ids)    # telemetry IDs are citable
+
+
+def test_unusual_dock_is_flagged(idx):
+    from agent.llm_answer import build_context
+    ctx, _ = build_context(idx, DAY, "did anything odd happen while the drone was charging?")
+    odd = [l for l in ctx.splitlines() if l.startswith("DOCK") and "UNUSUAL" in l]
+    assert len(odd) == 1 and odd[0].startswith("DOCK 03:14")      # the low-battery return
+    assert "low battery" in odd[0] and "Coverage gap" in odd[0]
