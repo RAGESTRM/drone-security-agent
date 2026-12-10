@@ -112,6 +112,26 @@ class Index:
             args.append(day)
         return self._q(sql + " ORDER BY ts", args)
 
+    def docks(self, day: str) -> list[dict]:
+        """Charging periods: each DOCKED telemetry record up to the next camera frame.
+        The camera records nothing while docked, so these are blind spots, not quiet periods."""
+        rows = self._q("SELECT record_id, ts, type, mode, battery_pct, zone, description FROM frames "
+                       "WHERE day=? ORDER BY ts", [day])
+        out, cur = [], None
+        for r in rows:
+            if r["type"] == "telemetry" and r["mode"] == "DOCKED":
+                if cur is None:
+                    cur = {"record_id": r["record_id"], "start": r["ts"], "battery_start": r["battery_pct"]}
+            elif r["type"] == "frame" and cur is not None:
+                cur.update(end=r["ts"], next_frame=r["record_id"], next_zone=r["zone"],
+                           next_description=r["description"], battery_end=r["battery_pct"])
+                out.append(cur)
+                cur = None
+        if cur is not None:
+            cur.update(end=None, next_frame="", next_zone="", next_description="", battery_end=None)
+            out.append(cur)
+        return out
+
     def detections(self, day: str, kind: str | list[str] | None = None, start: str = "00:00",
                    end: str = "23:59:59", zone: str | None = None, entity_id: str | None = None,
                    text: str | None = None) -> list[dict]:

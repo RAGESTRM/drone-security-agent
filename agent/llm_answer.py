@@ -27,6 +27,9 @@ Answer the operator's question using ONLY the context lines below. Each line end
 frame ID it comes from, in square brackets. Rules:
 - Cite the frame IDs that support each point, in square brackets, e.g. [F0447].
 - If the context does not contain the answer, reply exactly: No record of that in today's index.
+- DOCK lines are charging periods. The camera records nothing while docked, so never say
+  "nothing happened" then: say the drone was docked and could not see, and mention what the
+  first frame after the dock showed.
 - Do not guess, do not add events, keep it under 120 words, plain text.
 
 Context for {day}:
@@ -49,11 +52,24 @@ def _key() -> str | None:
     return key
 
 
+def _minutes(a: str, b: str) -> float:
+    from datetime import datetime
+    return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
+
+
 def build_context(idx: Index, day: str, question: str, max_lines: int = 70) -> tuple[str, set[str]]:
     lines: list[str] = []
     for a in idx.alerts(day):
         ids = ", ".join(o["record_id"] for o in a["observed"][:3])
         lines.append(f"ALERT {a['level']} {a['first_ts'][11:16]}: {a['title']} ({a['confidence']} confidence) [{ids}]")
+    for d in idx.docks(day):
+        if d["end"] and _minutes(d["start"], d["end"]) < 5:
+            continue                      # the startup record, not a real charge
+        end = d["end"][11:16] if d["end"] else "end of day"
+        after = (f"; first frame after: {d['next_zone']}, {d['next_description'][:70]} [{d['next_frame']}]"
+                 if d["next_frame"] else "")
+        lines.append(f"DOCK {d['start'][11:16]}-{end}: drone docked and charging, camera off, "
+                     f"battery {d['battery_start']:.0f}% [{d['record_id']}]{after}")
     for e in idx.entities(day):
         vs = idx.visits(day, e["entity_id"])
         first = vs[0]["frames"][0] if vs and vs[0]["frames"] else ""
