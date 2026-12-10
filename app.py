@@ -406,7 +406,10 @@ def page_ask() -> None:
         with st.chat_message("user", avatar="🧑‍💼"):
             st.markdown(hq)
         with st.chat_message("assistant", avatar="🛰️"):
-            st.code(ans.text, language=None, wrap_lines=True)
+            if getattr(ans, "intent", "") == "llm":       # Gemini prose reads better as text
+                st.markdown(ans.text.replace("$", "\\$"))
+            else:                                         # router lists keep their aligned columns
+                st.code(ans.text, language=None, wrap_lines=True)
             cited = list(dict.fromkeys(ans.frames))
             if getattr(ans, "note", ""):
                 st.caption(("✨ " if ans.intent == "llm" else "ℹ️ ") + ans.note)
