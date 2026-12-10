@@ -75,17 +75,21 @@ _THINKING_VARIANTS = [{"thinkingConfig": {"thinkingLevel": "low"}}, {"thinkingCo
 _working_variant: dict | None = None
 
 
-def call_gemini(prompt: str) -> str:
+def _setting(name: str, default: str = "") -> str:
+    val = os.environ.get(name)
+    if val:
+        return val
+    try:
+        import streamlit as st
+        return str(st.secrets.get(name, default))
+    except Exception:
+        return default
+
+
+def _call_model(model: str, prompt: str) -> str:
     import requests
 
     global _working_variant
-    model = os.environ.get("GEMINI_MODEL")
-    if not model:
-        try:
-            import streamlit as st
-            model = st.secrets.get("GEMINI_MODEL", "gemini-4-hydrogen")
-        except Exception:
-            model = "gemini-4-hydrogen"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     variants = [_working_variant] if _working_variant is not None else _THINKING_VARIANTS
     last = ""
@@ -97,18 +101,41 @@ def call_gemini(prompt: str) -> str:
             last = resp.text[:160]
             continue                      # this model doesn't accept that thinking setting: try the next
         if resp.status_code != 200:
-            raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:160]}")
+            raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:160]}")
         _working_variant = extra
         data = resp.json()
         cands = data.get("candidates") or []
         if not cands:
-            raise RuntimeError(f"Gemini returned no candidates ({str(data.get('promptFeedback', ''))[:120]})")
+            raise RuntimeError(f"no candidates ({str(data.get('promptFeedback', ''))[:120]})")
         parts = (cands[0].get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         if not text.strip():
-            raise RuntimeError(f"Gemini returned no text (finishReason {cands[0].get('finishReason')})")
+            raise RuntimeError(f"no text (finishReason {cands[0].get('finishReason')})")
         return text.strip()
-    raise RuntimeError(f"Gemini rejected every thinking setting: {last}")
+    raise RuntimeError(f"rejected every thinking setting: {last}")
+
+
+def call_gemini(prompt: str) -> str:
+    """Main model first; on 'busy' errors (503/429) retry once, then try the backup models
+    listed in GEMINI_FALLBACK_MODELS (comma-separated), e.g. a Flash or Lite model."""
+    import time
+
+    global _working_variant
+    main = _setting("GEMINI_MODEL", "gemini-4-hydrogen")
+    backups = [m.strip() for m in _setting("GEMINI_FALLBACK_MODELS").split(",") if m.strip()]
+    errors = []
+    for i, model in enumerate([main, main] + backups):
+        if i == 1 and not (errors and ("503" in errors[-1] or "429" in errors[-1])):
+            continue                      # retry the main model only after a 'busy' error
+        if i == 1:
+            time.sleep(2)
+        if i >= 2:
+            _working_variant = None       # a different model may need a different thinking setting
+        try:
+            return _call_model(model, prompt)
+        except Exception as exc:
+            errors.append(f"{model}: {exc}")
+    raise RuntimeError(" | ".join(errors)[:400])
 
 
 def _fallback(base: Answer, why: str) -> Answer:
