@@ -43,3 +43,13 @@ def test_llm_failure_falls_back_to_router(idx):
     def boom(p):
         raise RuntimeError("429")
     assert llm_answer(idx, DAY, "was there a helicopter", caller=boom).intent == "no_record"
+
+
+def test_context_lists_charging_periods_as_blind_spots(idx):
+    from agent.llm_answer import build_context
+    ctx, ids = build_context(idx, DAY, "did anything odd happen while the drone was charging?")
+    docks = [l for l in ctx.splitlines() if l.startswith("DOCK")]
+    assert len(docks) >= 10                       # roughly every 115 min across the day
+    assert all("camera off" in l for l in docks)
+    assert not any(l.startswith("DOCK 00:00-00:01") for l in docks)   # startup record dropped
+    assert any(i.startswith("T") for i in ids)    # telemetry IDs are citable
