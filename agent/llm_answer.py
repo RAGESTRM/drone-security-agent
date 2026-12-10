@@ -49,7 +49,7 @@ def _key() -> str | None:
     return key
 
 
-def build_context(idx: Index, day: str, question: str, max_lines: int = 120) -> tuple[str, set[str]]:
+def build_context(idx: Index, day: str, question: str, max_lines: int = 70) -> tuple[str, set[str]]:
     lines: list[str] = []
     for a in idx.alerts(day):
         ids = ", ".join(o["record_id"] for o in a["observed"][:3])
@@ -59,7 +59,7 @@ def build_context(idx: Index, day: str, question: str, max_lines: int = 120) -> 
         first = vs[0]["frames"][0] if vs and vs[0]["frames"] else ""
         lines.append(f"ENTITY {e['label']} ({e['kind']}): {e['visits']} visit(s), first seen {e['first_seen'][11:16]}, "
                      f"last seen {e['last_seen'][11:16]} [{first}]")
-    for l in idx.logs(day):
+    for l in idx.logs(day, kinds=["visit_start", "known", "vehicle", "uncertain"]):
         lines.append(f"LOG {l['ts'][11:16]}: {l['text']} [{l['record_id']}]")
     words = [w for w in re.findall(r"[a-z0-9\-]+", question.lower()) if len(w) > 3]
     for h in (idx.search(day, " ".join(words[:2])) if words else [])[:20]:
@@ -69,9 +69,16 @@ def build_context(idx: Index, day: str, question: str, max_lines: int = 120) -> 
     return "\n".join(lines), ids
 
 
+# Thinking models default to a high thinking effort, which made replies take over 40 s.
+# Ask for low effort; if this model rejects the setting, retry without it and remember that.
+_THINKING_VARIANTS = [{"thinkingConfig": {"thinkingLevel": "low"}}, {"thinkingConfig": {"thinkingBudget": 0}}, {}]
+_working_variant: dict | None = None
+
+
 def call_gemini(prompt: str) -> str:
     import requests
 
+    global _working_variant
     model = os.environ.get("GEMINI_MODEL")
     if not model:
         try:
@@ -80,21 +87,28 @@ def call_gemini(prompt: str) -> str:
         except Exception:
             model = "gemini-4-hydrogen"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    resp = requests.post(url, params={"key": _key()}, timeout=40, json={
-        "contents": [{"parts": [{"text": prompt}]}],
-        # Thinking models spend part of the output budget on hidden reasoning, so leave room.
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 4096}})
-    if resp.status_code != 200:
-        raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:160]}")
-    data = resp.json()
-    cands = data.get("candidates") or []
-    if not cands:
-        raise RuntimeError(f"Gemini returned no candidates ({str(data.get('promptFeedback', ''))[:120]})")
-    parts = (cands[0].get("content") or {}).get("parts") or []
-    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
-    if not text.strip():
-        raise RuntimeError(f"Gemini returned no text (finishReason {cands[0].get('finishReason')})")
-    return text.strip()
+    variants = [_working_variant] if _working_variant is not None else _THINKING_VARIANTS
+    last = ""
+    for extra in variants:
+        cfg = {"temperature": 0, "maxOutputTokens": 4096, **extra}
+        resp = requests.post(url, params={"key": _key()}, timeout=60,
+                             json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
+        if resp.status_code == 400 and "think" in resp.text.lower():
+            last = resp.text[:160]
+            continue                      # this model doesn't accept that thinking setting: try the next
+        if resp.status_code != 200:
+            raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:160]}")
+        _working_variant = extra
+        data = resp.json()
+        cands = data.get("candidates") or []
+        if not cands:
+            raise RuntimeError(f"Gemini returned no candidates ({str(data.get('promptFeedback', ''))[:120]})")
+        parts = (cands[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if not text.strip():
+            raise RuntimeError(f"Gemini returned no text (finishReason {cands[0].get('finishReason')})")
+        return text.strip()
+    raise RuntimeError(f"Gemini rejected every thinking setting: {last}")
 
 
 def _fallback(base: Answer, why: str) -> Answer:
