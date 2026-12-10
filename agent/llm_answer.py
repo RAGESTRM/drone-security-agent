@@ -28,8 +28,9 @@ frame ID it comes from, in square brackets. Rules:
 - Cite the frame IDs that support each point, in square brackets, e.g. [F0447].
 - If the context does not contain the answer, reply exactly: No record of that in today's index.
 - DOCK lines are charging periods. The camera records nothing while docked, so never say
-  "nothing happened" then: say the drone was docked and could not see, and mention what the
-  first frame after the dock showed.
+  "nothing happened" then: say the drone was docked and could not see.
+- Lead with anything unusual: a DOCK marked UNUSUAL, or an alert raised during a dock.
+  Sum up the routine docks in one sentence (how many, usual length) and cite at most two.
 - Do not guess, do not add events, keep it under 120 words, plain text.
 
 Context for {day}:
@@ -62,14 +63,25 @@ def build_context(idx: Index, day: str, question: str, max_lines: int = 70) -> t
     for a in idx.alerts(day):
         ids = ", ".join(o["record_id"] for o in a["observed"][:3])
         lines.append(f"ALERT {a['level']} {a['first_ts'][11:16]}: {a['title']} ({a['confidence']} confidence) [{ids}]")
-    for d in idx.docks(day):
-        if d["end"] and _minutes(d["start"], d["end"]) < 5:
-            continue                      # the startup record, not a real charge
+    docks = [d for d in idx.docks(day) if not d["end"] or _minutes(d["start"], d["end"]) >= 5]
+    lengths = sorted(_minutes(d["start"], d["end"]) for d in docks if d["end"])  # <5 min = startup record
+    usual = lengths[len(lengths) // 2] if lengths else 0
+    day_alerts = idx.alerts(day)
+    for d in docks:
+        mins = _minutes(d["start"], d["end"]) if d["end"] else None
         end = d["end"][11:16] if d["end"] else "end of day"
-        after = (f"; first frame after: {d['next_zone']}, {d['next_description'][:70]} [{d['next_frame']}]"
+        odd = []
+        if d["battery_start"] is not None and d["battery_start"] < 30:
+            odd.append(f"early return on low battery ({d['battery_start']:.0f}%)")
+        if mins is not None and mins > usual + 10:
+            odd.append(f"{mins:.0f} min, usual is {usual:.0f} min")
+        during = [a for a in day_alerts if d["start"][11:16] <= a["first_ts"][11:16] <= end]
+        odd += [f"alert during dock: {a['title']} [{a['observed'][0]['record_id']}]" for a in during if a["observed"]]
+        tag = "UNUSUAL: " + "; ".join(odd) + ". " if odd else ""
+        after = (f" First frame after: {d['next_zone']}, {d['next_description'][:60]} [{d['next_frame']}]"
                  if d["next_frame"] else "")
-        lines.append(f"DOCK {d['start'][11:16]}-{end}: drone docked and charging, camera off, "
-                     f"battery {d['battery_start']:.0f}% [{d['record_id']}]{after}")
+        lines.append(f"DOCK {d['start'][11:16]}-{end}: {tag}Drone docked and charging, camera off "
+                     f"[{d['record_id']}].{after}")
     for e in idx.entities(day):
         vs = idx.visits(day, e["entity_id"])
         first = vs[0]["frames"][0] if vs and vs[0]["frames"] else ""
