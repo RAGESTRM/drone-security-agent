@@ -1,0 +1,183 @@
+{
+ "incident_day": {
+  "rows": [
+   {
+    "expected": "A1",
+    "what": "Person in grey hoodie loitering at main gate from 00:01, then moves along the perimeter fence",
+    "found": "A01",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R1",
+     "R2",
+     "R4"
+    ]
+   },
+   {
+    "expected": "A2",
+    "what": "Person in high-vis vest at the fence outside the guard's patrol window: not downgraded",
+    "found": "A02",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R1",
+     "R4",
+     "R8",
+     "R2"
+    ]
+   },
+   {
+    "expected": "A3",
+    "what": "Battery below 25% in strong wind: return to dock",
+    "found": "A03",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R6"
+    ]
+   },
+   {
+    "expected": "A4",
+    "what": "Every zone unobserved for over 30 min at night while the drone charges",
+    "found": "A04",
+    "level_ok": true,
+    "got_level": "Medium",
+    "want_level": "Medium",
+    "got_rules": [
+     "R9"
+    ]
+   },
+   {
+    "expected": "A5",
+    "what": "Person in the backyard at midday: almost never seen on normal days",
+    "found": "A05",
+    "level_ok": true,
+    "got_level": "Medium",
+    "want_level": "Medium",
+    "got_rules": [
+     "R8",
+     "R2"
+    ]
+   },
+   {
+    "expected": "A6",
+    "what": "Unknown blue Ford F150 back for a second visit (first seen 09:06; gate entry missed, first seen at parking 14:25)",
+    "found": "A06",
+    "level_ok": true,
+    "got_level": "Medium",
+    "want_level": "Medium",
+    "got_rules": [
+     "R3"
+    ]
+   },
+   {
+    "expected": "A7",
+    "what": "Package left at the front door for over 10 min with no one near",
+    "found": "A07",
+    "level_ok": true,
+    "got_level": "Medium",
+    "want_level": "Medium",
+    "got_rules": [
+     "R8",
+     "R5"
+    ]
+   },
+   {
+    "expected": "A8",
+    "what": "Telemetry lost on 3 consecutive frames",
+    "found": "A08",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R6"
+    ]
+   },
+   {
+    "expected": "A9",
+    "what": "Main gate left open at night",
+    "found": "A09",
+    "level_ok": true,
+    "got_level": "Critical",
+    "want_level": "Critical",
+    "got_rules": [
+     "R7"
+    ]
+   }
+  ],
+  "extras": [],
+  "found": 9,
+  "expected": 9,
+  "level_ok": 9
+ },
+ "heldout_day": {
+  "rows": [
+   {
+    "expected": "H1",
+    "what": "Crouching figure loitering by the backyard wall at night",
+    "found": "A01",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R1",
+     "R4",
+     "R8",
+     "R2"
+    ]
+   },
+   {
+    "expected": "H2",
+    "what": "Reflective vest at the fence outside the guard's window",
+    "found": "A02",
+    "level_ok": true,
+    "got_level": "High",
+    "want_level": "High",
+    "got_rules": [
+     "R1",
+     "R4",
+     "R8",
+     "R2"
+    ]
+   },
+   {
+    "expected": "H3",
+    "what": "Unknown silver Dzire enters a second time (first seen 10:20)",
+    "found": "A03",
+    "level_ok": true,
+    "got_level": "Medium",
+    "want_level": "Medium",
+    "got_rules": [
+     "R3"
+    ]
+   },
+   {
+    "expected": "H4",
+    "what": "Smoke rising from the garage",
+    "found": "A05",
+    "level_ok": true,
+    "got_level": "Critical",
+    "want_level": "Critical",
+    "got_rules": [
+     "R7"
+    ]
+   }
+  ],
+  "extras": [],
+  "found": 4,
+  "expected": 4,
+  "level_ok": 4
+ },
+ "normal_days_false_alarms": {
+  "2026-12-03": [],
+  "2026-12-04": [],
+  "2026-12-05": [],
+  "2026-12-06": [],
+  "2026-12-07": [],
+  "2026-12-08": [],
+  "2026-12-09": []
+ }
+}

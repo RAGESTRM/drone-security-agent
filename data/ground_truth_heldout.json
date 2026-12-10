@@ -1,0 +1,84 @@
+{
+ "day": "2026-12-11",
+ "entity_facts": [
+  {
+   "entity": "silver Maruti Dzire",
+   "visits": 2,
+   "first_seen": "10:20",
+   "known": false,
+   "note": "It visits 3 times; the 3rd visit (16:55) falls while the drone is docked, so only 2 are observable"
+  }
+ ],
+ "unobservable": [
+  "Black Mahindra Bolero pickup (15:00 to 15:20): never in frame",
+  "Night guard rounds at 03:04 and 22:58: missed by patrol timing or docking",
+  "Third Dzire visit at 16:55: drone docked"
+ ],
+ "expected_alerts": [
+  {
+   "id": "H1",
+   "rules": [
+    "R1",
+    "R2",
+    "R4"
+   ],
+   "level": "High",
+   "zone": "backyard",
+   "window": [
+    "02:20",
+    "02:35"
+   ],
+   "what": "Crouching figure loitering by the backyard wall at night"
+  },
+  {
+   "id": "H2",
+   "rules": [
+    "R1",
+    "R4"
+   ],
+   "level": "High",
+   "zone": "perimeter_fence",
+   "window": [
+    "04:10",
+    "04:25"
+   ],
+   "what": "Reflective vest at the fence outside the guard's window"
+  },
+  {
+   "id": "H3",
+   "rules": [
+    "R3"
+   ],
+   "level": "Medium",
+   "zone": "main_gate",
+   "window": [
+    "13:40",
+    "13:50"
+   ],
+   "what": "Unknown silver Dzire enters a second time (first seen 10:20)"
+  },
+  {
+   "id": "H4",
+   "rules": [
+    "R7"
+   ],
+   "level": "Critical",
+   "zone": "garage",
+   "window": [
+    "19:20",
+    "19:40"
+   ],
+   "what": "Smoke rising from the garage"
+  }
+ ],
+ "expected_info_not_alert": [
+  {
+   "what": "Package on the doorstep 8 min: under the 10-min threshold",
+   "rule": "R5 boundary"
+  },
+  {
+   "what": "Empty frames worded as negations ('no person visible')",
+   "rule": "must not detect a person"
+  }
+ ]
+}

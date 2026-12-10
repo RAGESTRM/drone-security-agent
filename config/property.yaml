@@ -1,0 +1,23 @@
+# The monitored property: a fenced compound watched by one docked drone.
+# Coordinates are fictional, placed near Pune. Each zone is a patrol waypoint.
+
+site_name: "Riverside Logistics Yard (simulated)"
+dock: {lat: 18.52040, lon: 73.85670}
+
+# Zones in patrol order. The drone visits one zone per minute while patrolling,
+# so each zone is seen roughly every 7 minutes.
+zones:
+  main_gate:      {label: "main gate",      lat: 18.52010, lon: 73.85610, alt_m: 18, restricted: false}
+  driveway:       {label: "driveway",       lat: 18.52025, lon: 73.85640, alt_m: 18, restricted: false}
+  parking:        {label: "parking",        lat: 18.52050, lon: 73.85625, alt_m: 20, restricted: false}
+  garage:         {label: "garage",         lat: 18.52065, lon: 73.85655, alt_m: 18, restricted: false}
+  front_door:     {label: "front door",     lat: 18.52055, lon: 73.85690, alt_m: 15, restricted: false}
+  backyard:       {label: "backyard",       lat: 18.52085, lon: 73.85700, alt_m: 22, restricted: true}
+  perimeter_fence: {label: "perimeter fence", lat: 18.52095, lon: 73.85640, alt_m: 25, restricted: true}
+
+# Flight pattern: fly for 90 minutes, then dock to charge for 25 minutes.
+patrol:
+  flight_minutes: 90
+  dock_minutes: 25
+  battery_drain_per_min: 0.7    # percent per minute of flight
+  track_frame_seconds: 30       # frame interval while the drone holds over a subject

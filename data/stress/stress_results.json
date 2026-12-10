@@ -1,0 +1,186 @@
+{
+ "original wording": {
+  "by_kind": {
+   "person": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "car": {
+    "tp": 15,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "truck": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "van": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "package": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "condition": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "ALL": {
+    "tp": 38,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "errors": []
+ },
+ "Gemini paraphrase": {
+  "by_kind": {
+   "person": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.846
+   },
+   "car": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "recall": 0.733
+   },
+   "truck": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5
+   },
+   "van": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "package": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "condition": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5
+   },
+   "ALL": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.789
+   }
+  },
+  "errors": [
+   {
+    "record_id": "S03",
+    "gold": {
+     "car": 1,
+     "truck": 1
+    },
+    "pred": {
+     "car": 1
+    },
+    "text": "White Toyota Innova and a blue Ford F150 pickup both sitting parked."
+   },
+   {
+    "record_id": "S05",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    },
+    "text": "White Innova and a silver Maruti Dzire sedan parked up."
+   },
+   {
+    "record_id": "S12",
+    "gold": {
+     "person": 1
+    },
+    "pred": {},
+    "text": "Guy in a hi-vis jacket standing motionless."
+   },
+   {
+    "record_id": "S16",
+    "gold": {
+     "condition": 1
+    },
+    "pred": {},
+    "text": "Left wide open, no vehicles around."
+   },
+   {
+    "record_id": "S23",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    },
+    "text": "White Toyota Innova MPV and a silver Dzire both parked."
+   },
+   {
+    "record_id": "S24",
+    "gold": {
+     "person": 1
+    },
+    "pred": {},
+    "text": "Dude in a reflective vest standing still."
+   },
+   {
+    "record_id": "S30",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    },
+    "text": "Parked white Toyota Innova MPV and a silver Maruti Dzire sedan."
+   },
+   {
+    "record_id": "S39",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    },
+    "text": "White Innova and silver Dzire parked."
+   }
+  ]
+ }
+}

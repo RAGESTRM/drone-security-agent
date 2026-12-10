@@ -1,0 +1,214 @@
+[
+ {
+  "id": "S01",
+  "text": "main gate: clear, no activity"
+ },
+ {
+  "id": "S02",
+  "text": "parking looks normal, no movement detected"
+ },
+ {
+  "id": "S03",
+  "text": "parking: white Toyota Innova parked; blue Ford F150 pickup parked"
+ },
+ {
+  "id": "S04",
+  "text": "perimeter fence: person in high-vis vest standing by the fence"
+ },
+ {
+  "id": "S05",
+  "text": "parking: white Innova parked; silver sedan (Maruti Dzire) parked"
+ },
+ {
+  "id": "S06",
+  "text": "main gate: person in high-vis vest walking past the gate"
+ },
+ {
+  "id": "S07",
+  "text": "garage: grey smoke coming out from the garage roof"
+ },
+ {
+  "id": "S08",
+  "text": "nothing moving at the driveway"
+ },
+ {
+  "id": "S09",
+  "text": "main gate: clear, no activity"
+ },
+ {
+  "id": "S10",
+  "text": "backyard: person in blue shirt walking near the back wall"
+ },
+ {
+  "id": "S11",
+  "text": "main gate: white Innova leaving through the gate"
+ },
+ {
+  "id": "S12",
+  "text": "perimeter fence: man in a high-vis jacket standing still by the fence"
+ },
+ {
+  "id": "S13",
+  "text": "driveway: person in high-vis vest walking along the driveway"
+ },
+ {
+  "id": "S14",
+  "text": "main gate: clear, no activity"
+ },
+ {
+  "id": "S15",
+  "text": "garage: clear, no activity"
+ },
+ {
+  "id": "S16",
+  "text": "main gate: main gate left open with no vehicle in sight"
+ },
+ {
+  "id": "S17",
+  "text": "driveway: clear, no activity"
+ },
+ {
+  "id": "S18",
+  "text": "parking: white Toyota Innova parked"
+ },
+ {
+  "id": "S19",
+  "text": "main gate: silver Dzire entering through the gate"
+ },
+ {
+  "id": "S20",
+  "text": "front door: courier in red jacket dropping a parcel"
+ },
+ {
+  "id": "S21",
+  "text": "main gate: clear, no activity"
+ },
+ {
+  "id": "S22",
+  "text": "backyard: figure crouching near the back wall"
+ },
+ {
+  "id": "S23",
+  "text": "parking: white Toyota Innova MPV parked; silver Dzire parked"
+ },
+ {
+  "id": "S24",
+  "text": "perimeter fence: man wearing reflective vest standing still by the fence"
+ },
+ {
+  "id": "S25",
+  "text": "front door: cardboard package left on the doorstep"
+ },
+ {
+  "id": "S26",
+  "text": "main gate: clear, no activity"
+ },
+ {
+  "id": "S27",
+  "text": "main gate: no vehicles or people present"
+ },
+ {
+  "id": "S28",
+  "text": "backyard: someone crouched near the back wall"
+ },
+ {
+  "id": "S29",
+  "text": "main gate empty, nobody around"
+ },
+ {
+  "id": "S30",
+  "text": "parking: white Toyota Innova MPV parked; silver sedan (Maruti Dzire) parked"
+ },
+ {
+  "id": "S31",
+  "text": "main gate empty, nobody around"
+ },
+ {
+  "id": "S32",
+  "text": "main gate: white Toyota Innova entering through the gate"
+ },
+ {
+  "id": "S33",
+  "text": "perimeter fence: clear, no activity"
+ },
+ {
+  "id": "S34",
+  "text": "main gate: white Tata Ace van entering through the gate"
+ },
+ {
+  "id": "S35",
+  "text": "garage empty, nobody around"
+ },
+ {
+  "id": "S36",
+  "text": "parking: white Toyota Innova MPV parked"
+ },
+ {
+  "id": "S37",
+  "text": "parking: white Innova parked"
+ },
+ {
+  "id": "S38",
+  "text": "backyard: clear, no activity"
+ },
+ {
+  "id": "S39",
+  "text": "parking: white Innova parked; silver Dzire parked"
+ },
+ {
+  "id": "S40",
+  "text": "garage: white Tata Ace mini truck parked"
+ },
+ {
+  "id": "S41",
+  "text": "perimeter fence: clear, no activity"
+ },
+ {
+  "id": "S42",
+  "text": "perimeter fence: clear, no activity"
+ },
+ {
+  "id": "S43",
+  "text": "main gate: person in grey hoodie standing near the gate, looking around"
+ },
+ {
+  "id": "S44",
+  "text": "garage: small white Tata Ace parked"
+ },
+ {
+  "id": "S45",
+  "text": "backyard: an individual hunched over near the back wall"
+ },
+ {
+  "id": "S46",
+  "text": "backyard: clear, no activity"
+ },
+ {
+  "id": "S47",
+  "text": "garage: white Tata Ace van parked"
+ },
+ {
+  "id": "S48",
+  "text": "perimeter fence: person in grey hoodie walking along the fence"
+ },
+ {
+  "id": "S49",
+  "text": "front door: box on the doorstep"
+ },
+ {
+  "id": "S50",
+  "text": "parking: clear, no activity"
+ },
+ {
+  "id": "S51",
+  "text": "main gate: blue Ford F150 pickup entering through the gate"
+ },
+ {
+  "id": "S52",
+  "text": "driveway: clear, no activity"
+ },
+ {
+  "id": "S53",
+  "text": "front door: person in white shirt picking up the parcel"
+ }
+]

@@ -1,0 +1,30 @@
+# Entities the security team has registered as expected on this property.
+# Decided by Kristen in Block 1 (Thu 10 Dec). A known entity is downgraded to an
+# info log ONLY inside its expected window AND when its behaviour matches.
+# Anything outside that is treated as unknown.
+
+known_entities:
+  - id: K1
+    name: "Site manager's car"
+    type: car
+    match: {colour: white, make: toyota, model: innova}
+    windows: ["08:00-09:15", "17:45-19:15"]
+    days: [Mon, Tue, Wed, Thu, Fri, Sat]
+    max_dwell_min: null          # parks all day; dwell is not checked
+
+  - id: K2
+    name: "Night guard"
+    type: person
+    match: {descriptor: high-vis}
+    windows: ["22:40-23:30", "02:40-03:30"]
+    days: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+    zones: [main_gate, driveway, perimeter_fence]   # the patrol route
+    max_dwell_min: 4             # a patrol passes through; it doesn't linger
+
+  - id: K3
+    name: "Supply van"
+    type: van
+    match: {colour: white, make: tata, model: ace}
+    windows: ["09:45-13:30"]
+    days: [Mon, Tue, Wed, Thu, Fri]
+    max_dwell_min: 45

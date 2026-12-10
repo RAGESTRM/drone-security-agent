@@ -1,0 +1,67 @@
+# Alert rules. Thresholds live here so a security team can tune them without touching code.
+# Rules R1-R8 were drafted in Block 1 and accepted by Kristen; R9 was added after the
+# architecture attack. Changes made after testing against data are marked CHANGED.
+
+night: {start: "22:00", end: "05:00"}
+working_hours: {start: "07:00", end: "19:00"}      # restricted zones are off-limits outside this
+restricted_zones: [backyard, perimeter_fence]
+
+rules:
+  R1_night_person:
+    level: Medium
+  R2_loitering:
+    min_dwell_min: 3
+    level_night: High
+    level_day: Medium
+    # CHANGED: by day, only at the main gate and restricted zones. Staff legitimately stand
+    # around the front door, garage and parking all day; with real continuous video they
+    # would trip a 3-minute rule constantly.
+    day_zones: [main_gate, backyard, perimeter_fence]
+  R3_repeat_vehicle:
+    min_visits: 2
+    level_unknown: Medium
+  R4_restricted_after_hours:
+    level: High
+  R5_unattended_object:
+    min_minutes: 10
+    level: Medium
+  R6_drone_safety:
+    low_battery_pct: 25
+    telemetry_lost_frames: 3
+    level: High
+  R7_hazard:
+    level: Critical
+    gate_open_day_level: Medium      # an open gate by day is noted, not critical
+  R8_unusual_vs_baseline:
+    # CHANGED (Kristen, Option A, 12:01): "unusual" on its own is context, not an alarm. Alone it
+    # is logged as Info; when another rule fires on the same subject it stays in that alert as
+    # extra evidence. Reason: on 7 normal days R8 alone caused all 4 false alarms.
+    level: Info
+    hour_window: 2                   # compare against normal days within +/- 2 hours
+    max_normal_count: 0              # unusual = never seen there at that time on normal days
+  R9_coverage_gap:
+    # CHANGED from 30 to 45 min: on normal nights a routine charging break already leaves
+    # zones unseen for up to 37 min (measured on all 7 normal days). 30 would fire every night.
+    min_unobserved_min: 45
+    night_only: true
+    level: Medium
+
+dedupe:
+  # One incident per entity: new rule hits on the same entity within this window are merged
+  # into the open incident (and can raise its level) instead of creating a new alert.
+  window_min: 10
+
+confidence:
+  high_frames: 3        # 3+ supporting frames -> high
+  moderate_frames: 2    # 2 -> moderate, 1 -> low
+
+actions:
+  R1: "Watch live feed; confirm identity"
+  R2: "Dispatch guard to the location; keep drone tracking"
+  R3: "Check vehicle against visitor log; note plate on next pass"
+  R4: "Dispatch guard immediately; keep drone tracking"
+  R5: "Send staff to inspect the object; do not move it if suspicious"
+  R6: "Drone returning to dock; schedule maintenance check"
+  R7: "Raise alarm; call emergency services if confirmed"
+  R8: "Review clip; confirm whether this is expected"
+  R9: "Coverage gap: send guard on foot patrol until the drone is back"

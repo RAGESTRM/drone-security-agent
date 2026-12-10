@@ -1,0 +1,234 @@
+{
+ "rules": {
+  "by_kind": {
+   "person": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 11,
+    "precision": 1.0,
+    "recall": 0.154
+   },
+   "car": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "recall": 0.733
+   },
+   "truck": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5
+   },
+   "van": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "package": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.5,
+    "recall": 0.5
+   },
+   "condition": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5
+   },
+   "ALL": {
+    "tp": 20,
+    "fp": 1,
+    "fn": 18,
+    "precision": 0.952,
+    "recall": 0.526
+   }
+  },
+  "errors": [
+   {
+    "record_id": "S03",
+    "gold": {
+     "car": 1,
+     "truck": 1
+    },
+    "pred": {
+     "car": 1
+    }
+   },
+   {
+    "record_id": "S04",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S05",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    }
+   },
+   {
+    "record_id": "S06",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S10",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S12",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S13",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S16",
+    "gold": {
+     "condition": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S22",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S23",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    }
+   },
+   {
+    "record_id": "S25",
+    "gold": {
+     "package": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S28",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S30",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    }
+   },
+   {
+    "record_id": "S39",
+    "gold": {
+     "car": 2
+    },
+    "pred": {
+     "car": 1
+    }
+   },
+   {
+    "record_id": "S43",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S45",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S48",
+    "gold": {
+     "person": 1
+    },
+    "pred": {}
+   },
+   {
+    "record_id": "S53",
+    "gold": {
+     "person": 1
+    },
+    "pred": {
+     "package": 1
+    }
+   }
+  ],
+  "escalated": [
+   "S01",
+   "S02",
+   "S03",
+   "S04",
+   "S05",
+   "S06",
+   "S08",
+   "S09",
+   "S10",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16",
+   "S17",
+   "S21",
+   "S22",
+   "S23",
+   "S25",
+   "S26",
+   "S27",
+   "S28",
+   "S29",
+   "S30",
+   "S31",
+   "S33",
+   "S35",
+   "S39",
+   "S41",
+   "S42",
+   "S43",
+   "S45",
+   "S46",
+   "S48",
+   "S50",
+   "S52"
+  ]
+ }
+}

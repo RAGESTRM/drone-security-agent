@@ -1,0 +1,278 @@
+{
+ "S01": [],
+ "S02": [],
+ "S03": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  },
+  {
+   "actor": "f150_visit1",
+   "kind": "truck",
+   "text": "blue Ford F150 pickup"
+  }
+ ],
+ "S04": [
+  {
+   "actor": "fake_guard",
+   "kind": "person",
+   "text": "person in high-vis vest"
+  }
+ ],
+ "S05": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  },
+  {
+   "actor": "dzire_1",
+   "kind": "car",
+   "text": "silver Maruti Dzire sedan"
+  }
+ ],
+ "S06": [
+  {
+   "actor": "guard_0300",
+   "kind": "person",
+   "text": "person in high-vis vest"
+  }
+ ],
+ "S07": [
+  {
+   "actor": "smoke",
+   "kind": "condition",
+   "text": "smoke rising"
+  }
+ ],
+ "S08": [],
+ "S09": [],
+ "S10": [
+  {
+   "actor": "backyard_person",
+   "kind": "person",
+   "text": "person in blue shirt"
+  }
+ ],
+ "S11": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  }
+ ],
+ "S12": [
+  {
+   "actor": "fake_guard",
+   "kind": "person",
+   "text": "man wearing reflective vest"
+  }
+ ],
+ "S13": [
+  {
+   "actor": "guard_0300",
+   "kind": "person",
+   "text": "person in high-vis vest"
+  }
+ ],
+ "S14": [],
+ "S15": [],
+ "S16": [
+  {
+   "actor": "gate_open",
+   "kind": "condition",
+   "text": "main gate left open"
+  }
+ ],
+ "S17": [],
+ "S18": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  }
+ ],
+ "S19": [
+  {
+   "actor": "dzire_2",
+   "kind": "car",
+   "text": "silver Maruti Dzire sedan"
+  }
+ ],
+ "S20": [
+  {
+   "actor": "courier",
+   "kind": "person",
+   "text": "courier in red jacket"
+  }
+ ],
+ "S21": [],
+ "S22": [
+  {
+   "actor": "intruder",
+   "kind": "person",
+   "text": "figure crouching"
+  }
+ ],
+ "S23": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  },
+  {
+   "actor": "dzire_2",
+   "kind": "car",
+   "text": "silver Maruti Dzire sedan"
+  }
+ ],
+ "S24": [
+  {
+   "actor": "fake_guard",
+   "kind": "person",
+   "text": "man wearing reflective vest"
+  }
+ ],
+ "S25": [
+  {
+   "actor": "parcel",
+   "kind": "package",
+   "text": "cardboard package"
+  }
+ ],
+ "S26": [],
+ "S27": [],
+ "S28": [
+  {
+   "actor": "intruder",
+   "kind": "person",
+   "text": "figure crouching"
+  }
+ ],
+ "S29": [],
+ "S30": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  },
+  {
+   "actor": "dzire_1",
+   "kind": "car",
+   "text": "silver Maruti Dzire sedan"
+  }
+ ],
+ "S31": [],
+ "S32": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  }
+ ],
+ "S33": [],
+ "S34": [
+  {
+   "actor": "tata_ace",
+   "kind": "van",
+   "text": "white Tata Ace van"
+  }
+ ],
+ "S35": [],
+ "S36": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  }
+ ],
+ "S37": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  }
+ ],
+ "S38": [],
+ "S39": [
+  {
+   "actor": "innova",
+   "kind": "car",
+   "text": "white Toyota Innova"
+  },
+  {
+   "actor": "dzire_2",
+   "kind": "car",
+   "text": "silver Maruti Dzire sedan"
+  }
+ ],
+ "S40": [
+  {
+   "actor": "tata_ace",
+   "kind": "van",
+   "text": "white Tata Ace"
+  }
+ ],
+ "S41": [],
+ "S42": [],
+ "S43": [
+  {
+   "actor": "loiterer",
+   "kind": "person",
+   "text": "person in grey hoodie"
+  }
+ ],
+ "S44": [
+  {
+   "actor": "tata_ace",
+   "kind": "van",
+   "text": "white Tata Ace"
+  }
+ ],
+ "S45": [
+  {
+   "actor": "intruder",
+   "kind": "person",
+   "text": "figure crouching"
+  }
+ ],
+ "S46": [],
+ "S47": [
+  {
+   "actor": "tata_ace",
+   "kind": "van",
+   "text": "white Tata Ace van"
+  }
+ ],
+ "S48": [
+  {
+   "actor": "loiterer",
+   "kind": "person",
+   "text": "person in grey hoodie"
+  }
+ ],
+ "S49": [
+  {
+   "actor": "parcel",
+   "kind": "package",
+   "text": "box"
+  }
+ ],
+ "S50": [],
+ "S51": [
+  {
+   "actor": "f150_visit1",
+   "kind": "truck",
+   "text": "blue Ford F150 pickup"
+  }
+ ],
+ "S52": [],
+ "S53": [
+  {
+   "actor": "staff_pickup",
+   "kind": "person",
+   "text": "person in white shirt"
+  }
+ ]
+}

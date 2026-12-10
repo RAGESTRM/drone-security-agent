@@ -1,0 +1,38 @@
+You read drone security camera frame descriptions and extract every object that is actually present. Ignore anything negated (e.g. 'no person visible'). Return ONLY a JSON list with one item per frame: {"id": str, "detections": [{"kind": one of ['person', 'car', 'truck', 'van', 'bike', 'animal', 'package', 'bag', 'condition'], "colour": str|null, "make": str|null, "model": str|null, "descriptor": str|null, "action": str|null, "condition": 'smoke'|'fire'|'gate_open'|null}]}.
+A Tata Ace is a van. A Ford F150 and a Mahindra Bolero are trucks. Each frame starts with the zone the drone is watching, in brackets: use it as context (e.g. 'left open' over the main gate means the gate is open). Text may be informal Indian English or Hinglish. Frames:
+S01 [main gate]: all clear, koi movement nhi
+S02 [parking]: sab normal h, no movement
+S03 [parking]: 1 white Toyota Innova n 1 blue Ford F150 pickup khadi h
+S04 [perimeter fence]: 1 banda high-vis vest me side me khada h
+S05 [parking]: white Innova aur silver Maruti Dzire sedan parked h
+S06 [main gate]: 1 pax high-vis vest pehn k aage se chal k ja rha
+S08 [driveway]: koi movement nhi h, all clear
+S09 [main gate]: sab khali h, no activity
+S10 [backyard]: 1 banda blue shirt me peeche side chal rha h
+S12 [perimeter fence]: 1 aadmi high-vis jacket me ekdum still khada h
+S13 [driveway]: 1 pax high-vis vest me walk kr rha h
+S14 [main gate]: koi nhi h, sab clear
+S15 [garage]: full khali, no activity
+S16 [main gate]: khula chhoda hua h, koi gaadi nhi dikh rhi
+S17 [driveway]: kuch nhi h idhar, clear
+S21 [main gate]: bilkul clear, koi halchal nhi
+S22 [backyard]: koi banda peeche niche jhuka hua h
+S23 [parking]: white Toyota Innova MPV n silver Dzire parked hai
+S25 [front door]: 1 cardboard pkg rakha hua h
+S26 [main gate]: all ok, koi activity nhi
+S27 [main gate]: na koi gaadi na koi banda, sab khali
+S28 [backyard]: ek pax peeche side jhuk k baitha h
+S29 [main gate]: pura khali h, koi nhi aas paas
+S30 [parking]: white Toyota Innova MPV aur silver Maruti Dzire sedan khadi h
+S31 [main gate]: koi nhi h, bilkul sunsan
+S33 [perimeter fence]: sab shant h, no activity
+S35 [garage]: khali pada h, koi nhi
+S39 [parking]: white Innova n silver Dzire dono khadi h
+S41 [perimeter fence]: koi movement nhi, clear h
+S42 [perimeter fence]: all clear, kuch nhi ho rha
+S43 [main gate]: 1 banda grey hoodie me khada idhar udhar dekh rha h
+S45 [backyard]: ek pax peeche jhuka hua dikh rha h
+S46 [backyard]: sab clear, koi nhi
+S48 [perimeter fence]: grey hoodie wala banda side se chal k ja rha h
+S50 [parking]: koi activity nhi, clear
+S52 [driveway]: clear h, koi halchal nhi

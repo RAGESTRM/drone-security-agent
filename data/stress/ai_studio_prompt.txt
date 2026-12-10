@@ -1,0 +1,65 @@
+You are a night-shift security operator writing quick log notes from a drone camera feed.
+Rewrite each line below in your own words, the way a busy human operator would type it: vary the vocabulary, use synonyms, slang or abbreviations, change the word order, and sometimes describe an empty scene in a new way.
+
+Rules:
+- Keep exactly the same objects. Do not add or remove any person, vehicle, animal, package or hazard.
+- Keep anything that says nothing is there as nothing is there.
+- Do not mention the zone or place name.
+- Keep the same ID.
+
+Return ONLY a JSON list like [{"id": "S01", "text": "..."}], one item per line, with no other text.
+
+Lines:
+S01: main gate: clear, no activity
+S02: parking looks normal, no movement detected
+S03: parking: white Toyota Innova parked; blue Ford F150 pickup parked
+S04: perimeter fence: person in high-vis vest standing by the fence
+S05: parking: white Innova parked; silver sedan (Maruti Dzire) parked
+S06: main gate: person in high-vis vest walking past the gate
+S07: garage: grey smoke coming out from the garage roof
+S08: nothing moving at the driveway
+S09: main gate: clear, no activity
+S10: backyard: person in blue shirt walking near the back wall
+S11: main gate: white Innova leaving through the gate
+S12: perimeter fence: man in a high-vis jacket standing still by the fence
+S13: driveway: person in high-vis vest walking along the driveway
+S14: main gate: clear, no activity
+S15: garage: clear, no activity
+S16: main gate: main gate left open with no vehicle in sight
+S17: driveway: clear, no activity
+S18: parking: white Toyota Innova parked
+S19: main gate: silver Dzire entering through the gate
+S20: front door: courier in red jacket dropping a parcel
+S21: main gate: clear, no activity
+S22: backyard: figure crouching near the back wall
+S23: parking: white Toyota Innova MPV parked; silver Dzire parked
+S24: perimeter fence: man wearing reflective vest standing still by the fence
+S25: front door: cardboard package left on the doorstep
+S26: main gate: clear, no activity
+S27: main gate: no vehicles or people present
+S28: backyard: someone crouched near the back wall
+S29: main gate empty, nobody around
+S30: parking: white Toyota Innova MPV parked; silver sedan (Maruti Dzire) parked
+S31: main gate empty, nobody around
+S32: main gate: white Toyota Innova entering through the gate
+S33: perimeter fence: clear, no activity
+S34: main gate: white Tata Ace van entering through the gate
+S35: garage empty, nobody around
+S36: parking: white Toyota Innova MPV parked
+S37: parking: white Innova parked
+S38: backyard: clear, no activity
+S39: parking: white Innova parked; silver Dzire parked
+S40: garage: white Tata Ace mini truck parked
+S41: perimeter fence: clear, no activity
+S42: perimeter fence: clear, no activity
+S43: main gate: person in grey hoodie standing near the gate, looking around
+S44: garage: small white Tata Ace parked
+S45: backyard: an individual hunched over near the back wall
+S46: backyard: clear, no activity
+S47: garage: white Tata Ace van parked
+S48: perimeter fence: person in grey hoodie walking along the fence
+S49: front door: box on the doorstep
+S50: parking: clear, no activity
+S51: main gate: blue Ford F150 pickup entering through the gate
+S52: driveway: clear, no activity
+S53: front door: person in white shirt picking up the parcel

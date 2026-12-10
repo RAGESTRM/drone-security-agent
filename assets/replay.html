@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} body{margin:0;background:transparent;color:#E7EBF3;font-family:Inter,sans-serif}
+.wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.card{background:linear-gradient(180deg,#121B2E,#0E1524);border:1px solid #1E2A40;border-radius:16px;padding:14px 16px;position:relative;overflow:hidden}
+.ctrl{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.btn{background:#16223A;border:1px solid #26365A;color:#E7EBF3;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:Inter}
+.btn:hover{border-color:#22D3EE;color:#22D3EE}
+.btn.play{background:linear-gradient(135deg,#22D3EE,#A78BFA);color:#07101E;border:none;min-width:96px}
+.spd{display:flex;background:#0E1524;border:1px solid #26365A;border-radius:10px;overflow:hidden}
+.spd span{padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#8B95AB}
+.spd span.on{background:#1C2A47;color:#22D3EE}
+.clock{font-family:'JetBrains Mono';font-size:28px;font-weight:600;letter-spacing:1px;margin-left:auto}
+.night{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1A1F45;color:#B7B4FF;border:1px solid #2E3270}
+.day{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#2A2410;color:#FFD583;border:1px solid #5A4813}
+.track{position:relative;height:34px;margin:4px 0 10px}
+.track input{width:100%;position:absolute;top:10px;accent-color:#22D3EE}
+.tick{position:absolute;top:0;width:3px;height:12px;border-radius:2px;cursor:pointer}
+.hours{display:flex;justify-content:space-between;color:#5D6883;font-size:10px;font-family:'JetBrains Mono';margin-top:-6px}
+svg text{font-family:Inter}
+.mapwrap{position:relative}
+.nightveil{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,0.0),rgba(10,14,40,0.55));pointer-events:none;transition:opacity .6s}
+.drone{transition:transform .45s cubic-bezier(.4,.1,.2,1)}
+.scan{animation:spin 2.2s linear infinite;transform-origin:0 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:zp 1.2s ease-in-out infinite}
+@keyframes zp{0%,100%{opacity:.55}50%{opacity:1}}
+.row{display:flex;gap:14px;align-items:center}
+.mode{font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
+.kv{color:#8B95AB;font-size:12px}.kv b{color:#E7EBF3;font-size:14px;display:block;margin-top:2px}
+.frame{font-family:'JetBrains Mono';font-size:14px;line-height:1.55;background:#0A1020;border:1px solid #1E2A40;border-radius:12px;padding:12px 14px;min-height:74px;margin-top:10px}
+.frame .id{color:#5D6883;font-size:11px;display:block;margin-bottom:4px}
+.dets{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.det{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#132744;border:1px solid #1F3E66;color:#9DD6FF}
+.sec{color:#8B95AB;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
+.al{display:grid;grid-template-columns:4px 1fr;background:#0E1524;border:1px solid #1E2A40;border-radius:10px;margin-bottom:7px;overflow:hidden;animation:slide .35s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.al .s{box-shadow:0 0 12px currentColor}
+.al .b{padding:8px 11px;font-size:13px;font-weight:600}
+.al .m{color:#8B95AB;font-size:11px;font-weight:500;margin-top:2px}
+.log{font-family:'JetBrains Mono';font-size:12px;color:#C8D0E0;max-height:150px;overflow:hidden}
+.log div{padding:4px 0;border-bottom:1px dashed #1A2540}
+.log .t{color:#22D3EE;margin-right:8px}
+.toast{position:absolute;right:16px;top:16px;max-width:330px;padding:12px 14px;border-radius:12px;background:#1B0F14;border:1px solid #FF4D5E;color:#FFD3D8;font-weight:700;font-size:13px;box-shadow:0 0 30px rgba(255,77,94,.35);opacity:0;transform:translateY(-10px);transition:all .35s;pointer-events:none;z-index:5}
+.toast.show{opacity:1;transform:none}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.jump span{font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;background:#121B2E;border:1px solid #26365A;cursor:pointer}
+.jump span:hover{border-color:#22D3EE}
+.legend{display:flex;gap:14px;color:#8B95AB;font-size:11px;margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style></head>
+<body>
+<div class="ctrl">
+  <button class="btn play" id="play">▶ Play</button>
+  <button class="btn" id="back">⏮</button><button class="btn" id="fwd">⏭</button>
+  <div class="spd" id="spd"><span data-v="1">1×</span><span data-v="4" class="on">4×</span><span data-v="16">16×</span><span data-v="60">60×</span></div>
+  <span id="dn" class="night">🌙 NIGHT</span>
+  <div class="clock" id="clock">00:00:00</div>
+</div>
+<div class="track"><div id="ticks"></div><input type="range" id="scrub" min="0" value="0"></div>
+<div class="hours"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div>
+<div class="wrap" style="margin-top:12px">
+  <div class="card mapwrap">
+    <div class="toast" id="toast"></div>
+    <svg id="map" viewBox="0 0 640 420" width="100%"></svg>
+    <div class="nightveil" id="veil"></div>
+    <div class="legend"><span><i style="background:#22D3EE"></i>zone watched in last 7 min</span><span><i style="background:#3A4766"></i>fading = not seen recently</span><span><i style="background:#FF4D5E"></i>restricted zone</span><span>▲ drone</span></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" stroke="#1E2A40" stroke-width="8" fill="none"/><circle id="bat" cx="37" cy="37" r="30" stroke="#34D399" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 37 37)"/><text id="batt" x="37" y="42" text-anchor="middle" fill="#E7EBF3" font-size="15" font-weight="800">100</text></svg>
+        <div><div class="kv">Battery</div><div id="mode" class="mode">PATROL</div></div></div>
+      <div class="kv">Zone<b id="zone">—</b></div><div class="kv">GPS<b id="gps" style="font-family:'JetBrains Mono';font-size:12px">—</b></div>
+    </div>
+    <div class="frame" id="frame"><span class="id" id="fid"></span><span id="ftext"></span></div>
+    <div class="dets" id="dets"></div>
+    <div class="sec">Alerts so far <span id="acount" style="color:#E7EBF3"></span></div>
+    <div id="alerts"></div>
+    <div class="sec">Agent log</div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<div class="jump" id="jump"></div>
+<script>
+const D = __DATA__;
+const LC = {Critical:'#FF4D5E',High:'#FF8A3D',Medium:'#FFC53D',Info:'#8B93A7'};
+const ICON = {person:'🧍',car:'🚗',truck:'🛻',van:'🚐',bike:'🏍️',animal:'🐕',package:'📦',bag:'👜',condition:'🔥'};
+const MODEC = {PATROL:['#0F2E2A','#34D399'],TRACK:['#2E1A0B','#FF8A3D'],RTD:['#2E0E14','#FF4D5E'],DOCKED:['#1A2033','#8B95AB']};
+const R = D.records, N = R.length;
+let i = 0, playing = false, speed = 4, timer = null, lastAlertCount = 0;
+const $ = id => document.getElementById(id);
+const tmin = ts => +ts.slice(11,13)*60 + +ts.slice(14,16) + (+ts.slice(17,19))/60;
+
+// ---- map ----
+const svg = $('map'), NS='http://www.w3.org/2000/svg';
+const el = (n,a,p) => {const e=document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); (p||svg).appendChild(e); return e;};
+const Z = D.zones, keys = Object.keys(Z);
+const xs = keys.map(k=>Z[k].x).concat([D.dock.x]), ys = keys.map(k=>Z[k].y).concat([D.dock.y]);
+el('rect',{x:30,y:28,width:580,height:364,rx:22,fill:'#0A1222',stroke:'#24324D','stroke-width':2,'stroke-dasharray':'8 6'});
+el('text',{x:44,y:52,fill:'#5D6883','font-size':12,'font-weight':700}).textContent='PERIMETER · ' + D.site.toUpperCase();
+const zoneEls = {};
+keys.forEach(k=>{
+  const z=Z[k], g=el('g',{});
+  if (z.restricted) el('circle',{cx:z.x,cy:z.y,r:44,fill:'rgba(255,77,94,0.07)',stroke:'rgba(255,77,94,0.45)','stroke-dasharray':'4 4'},g);
+  const c=el('circle',{cx:z.x,cy:z.y,r:30,fill:'#13213A',stroke:'#22D3EE','stroke-width':2},g);
+  const t=el('text',{x:z.x,y:z.y+52,'text-anchor':'middle',fill:'#C8D0E0','font-size':13,'font-weight':600},g); t.textContent=z.label;
+  const age=el('text',{x:z.x,y:z.y+68,'text-anchor':'middle',fill:'#5D6883','font-size':10},g);
+  const obj=el('text',{x:z.x,y:z.y+8,'text-anchor':'middle','font-size':22},g);
+  zoneEls[k]={c,age,obj};
+});
+el('rect',{x:D.dock.x-18,y:D.dock.y-12,width:36,height:24,rx:6,fill:'#1A2033',stroke:'#8B95AB'});
+el('text',{x:D.dock.x,y:D.dock.y+4,'text-anchor':'middle',fill:'#8B95AB','font-size':10,'font-weight':700}).textContent='DOCK';
+const drone = el('g',{class:'drone'});
+const scan = el('g',{class:'scan'},drone);
+el('path',{d:'M0 0 L46 -14 A48 48 0 0 1 46 14 Z',fill:'rgba(34,211,238,0.18)'},scan);
+el('circle',{r:13,fill:'#F5A524',stroke:'#FFE0A6','stroke-width':2,style:'filter:drop-shadow(0 0 8px #F5A524)'},drone);
+el('text',{y:5,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#1A1205'},drone).textContent='▲';
+
+// ---- ticks for alerts ----
+const firstIdx = ts => { for (let k=0;k<N;k++) if (R[k].t >= ts) return k; return N-1; };
+D.alerts.forEach(a=>{
+  a.idx = firstIdx(a.first);
+  const tk=document.createElement('div'); tk.className='tick'; tk.title=a.first.slice(11,16)+' · '+a.title;
+  tk.style.left = (tmin(a.first)/1440*100)+'%'; tk.style.background=LC[a.level]; tk.style.boxShadow='0 0 8px '+LC[a.level];
+  tk.onclick=()=>{go(Math.max(0,a.idx-3)); pause();}; $('ticks').appendChild(tk);
+  const j=document.createElement('span'); j.style.color=LC[a.level]; j.textContent=a.first.slice(11,16)+' '+a.title.slice(0,40);
+  j.onclick=()=>{go(Math.max(0,a.idx-3)); play();}; $('jump').appendChild(j);
+});
+$('scrub').max = N-1;
+
+// ---- render ----
+const lastSeen = {}; keys.forEach(k=>lastSeen[k]=null);
+function recomputeLastSeen(upto){ for (const k of keys) lastSeen[k]=null; for (let k=0;k<=upto;k++){ if (R[k].type==='frame') lastSeen[R[k].zone]=R[k].t; } }
+function render(prevI){
+  const r = R[i];
+  if (prevI === undefined || i < prevI || i - prevI > 1) recomputeLastSeen(i); else if (r.type==='frame') lastSeen[r.zone]=r.t;
+  $('clock').textContent = r.t.slice(11,19); $('scrub').value = i;
+  const h = +r.t.slice(11,13), night = h>=22 || h<5;
+  $('dn').className = night?'night':'day'; $('dn').textContent = night?'🌙 NIGHT':'☀ DAY';
+  $('veil').style.opacity = night?1:0;
+  // drone
+  const z = r.zone ? Z[r.zone] : D.dock;
+  drone.setAttribute('transform', `translate(${z.x + (r.zone?0:0)},${z.y - (r.zone?0:0)})`);
+  drone.style.transform = `translate(${z.x}px,${z.y}px)`; drone.removeAttribute('transform');
+  scan.style.display = r.type==='frame' ? '' : 'none';
+  // zones: freshness and objects
+  const now = tmin(r.t), detsHere = D.dets[r.id] || [];
+  keys.forEach(k=>{
+    const ls = lastSeen[k], e = zoneEls[k];
+    const age = ls==null ? 999 : now - tmin(ls);
+    const fresh = Math.max(0.12, 1 - age/45);
+    e.c.setAttribute('stroke', age<=7 ? '#22D3EE' : '#3A4766'); e.c.setAttribute('stroke-opacity', fresh);
+    e.c.setAttribute('fill', k===r.zone ? '#173458' : '#13213A');
+    e.age.textContent = ls==null ? 'not yet seen' : (age<1 ? 'watching now' : `seen ${Math.round(age)} min ago`);
+    e.age.setAttribute('fill', age>=30 ? '#FF8A3D' : '#5D6883');
+    e.obj.textContent = (k===r.zone && detsHere.length) ? detsHere.map(d=>ICON[d.kind]||'•').join('') : '';
+    e.c.classList.toggle('pulse', k===r.zone && detsHere.length>0);
+  });
+  // telemetry
+  const b = r.bat; $('batt').textContent = b===null ? '—' : Math.round(b);
+  $('bat').setAttribute('stroke-dashoffset', b===null ? 188.5 : 188.5*(1-b/100));
+  $('bat').setAttribute('stroke', b===null ? '#FF4D5E' : b<25 ? '#FF4D5E' : b<50 ? '#FFC53D' : '#34D399');
+  const mc = MODEC[r.mode] || MODEC.PATROL; $('mode').textContent = r.mode; $('mode').style.background=mc[0]; $('mode').style.color=mc[1];
+  $('zone').textContent = r.zone ? Z[r.zone].label : 'dock (charging)';
+  $('gps').textContent = r.lat===null ? (r.type==='frame' ? 'LOST' : '—') : `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`;
+  $('gps').style.color = (r.lat===null && r.type==='frame') ? '#FF4D5E' : '';
+  $('fid').textContent = r.id + ' · ' + (r.type==='frame' ? 'video frame' : 'telemetry heartbeat');
+  $('ftext').textContent = r.desc || 'Drone docked: charging, no video.';
+  $('dets').innerHTML = detsHere.map(d=>`<span class="det">${ICON[d.kind]||''} ${d.label}</span>`).join('');
+  // alerts so far
+  const fired = D.alerts.filter(a => a.first <= r.t);
+  $('acount').textContent = `(${fired.length})`;
+  if (render._shown !== fired.length) { render._shown = fired.length;
+  $('alerts').innerHTML = fired.slice(-4).reverse().map(a=>`<div class="al"><div class="s" style="background:${LC[a.level]};color:${LC[a.level]}"></div><div class="b">${a.title}<div class="m">${a.id} · ${a.level} · ${a.conf} confidence</div></div></div>`).join('') || '<div class="kv">No alerts yet.</div>'; }
+  if (playing && fired.length > lastAlertCount) { const a = fired[fired.length-1]; toast(a); }
+  lastAlertCount = fired.length;
+  // log
+  const lg = D.logs.filter(l => l.t <= r.t).slice(-6).reverse();
+  $('log').innerHTML = lg.map(l=>`<div><span class="t">${l.t.slice(11,16)}</span>${l.text}</div>`).join('');
+}
+function toast(a){ const t=$('toast'); t.style.borderColor=LC[a.level]; t.innerHTML=`🚨 ${a.level.toUpperCase()} · ${a.first.slice(11,16)}<br><span style="font-weight:600">${a.title}</span>`; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function go(k){ const p=i; i=Math.max(0,Math.min(N-1,k)); lastAlertCount = D.alerts.filter(a=>a.first<=R[i].t).length; render(p); }
+function step(){ if (i>=N-1){pause();return;} const p=i; i=Math.min(N-1,i+Math.max(1,Math.round(speed/4))); render(p); }
+function play(){ if (playing) return; playing=true; $('play').textContent='❚❚ Pause';
+  const ms = Math.max(25, 260/Math.min(speed,4)); drone.style.transition = `transform ${Math.round(ms*0.85)}ms linear`;
+  timer=setInterval(step, ms); }
+function pause(){ playing=false; $('play').textContent='▶ Play'; clearInterval(timer); drone.style.transition='transform .45s cubic-bezier(.4,.1,.2,1)'; }
+$('play').onclick=()=> playing?pause():play();
+$('back').onclick=()=>{pause(); go(i-1);}; $('fwd').onclick=()=>{pause(); go(i+1);};
+$('scrub').oninput=e=>{pause(); go(+e.target.value);};
+document.querySelectorAll('#spd span').forEach(s=>s.onclick=()=>{document.querySelectorAll('#spd span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); speed=+s.dataset.v; if(playing){pause();play();}});
+go(D.start || 0);
+</script></body></html>

@@ -1,0 +1,165 @@
+{
+ "day": "2026-12-10",
+ "entity_facts": [
+  {
+   "entity": "blue Ford F150",
+   "visits": 2,
+   "first_seen": "09:06",
+   "known": false
+  },
+  {
+   "entity": "white Toyota Innova",
+   "visits": 1,
+   "known": true
+  },
+  {
+   "entity": "white Tata Ace",
+   "visits": 1,
+   "known": true
+  }
+ ],
+ "expected_alerts": [
+  {
+   "id": "A1",
+   "rules": [
+    "R1",
+    "R2",
+    "R4"
+   ],
+   "level": "High",
+   "zone": "main_gate",
+   "window": [
+    "00:01",
+    "00:15"
+   ],
+   "what": "Person in grey hoodie loitering at main gate from 00:01, then moves along the perimeter fence"
+  },
+  {
+   "id": "A2",
+   "rules": [
+    "R1",
+    "R4"
+   ],
+   "level": "High",
+   "zone": "perimeter_fence",
+   "window": [
+    "01:05",
+    "01:15"
+   ],
+   "what": "Person in high-vis vest at the fence outside the guard's patrol window: not downgraded"
+  },
+  {
+   "id": "A3",
+   "rules": [
+    "R6"
+   ],
+   "level": "High",
+   "zone": null,
+   "window": [
+    "02:55",
+    "03:40"
+   ],
+   "what": "Battery below 25% in strong wind: return to dock"
+  },
+  {
+   "id": "A4",
+   "rules": [
+    "R9"
+   ],
+   "level": "Medium",
+   "zone": null,
+   "window": [
+    "03:00",
+    "04:30"
+   ],
+   "what": "Every zone unobserved for over 30 min at night while the drone charges"
+  },
+  {
+   "id": "A5",
+   "rules": [
+    "R8"
+   ],
+   "level": "Medium",
+   "zone": "backyard",
+   "window": [
+    "12:30",
+    "12:45"
+   ],
+   "what": "Person in the backyard at midday: almost never seen on normal days"
+  },
+  {
+   "id": "A6",
+   "rules": [
+    "R3"
+   ],
+   "level": "Medium",
+   "zone": "parking",
+   "window": [
+    "14:20",
+    "14:30"
+   ],
+   "what": "Unknown blue Ford F150 back for a second visit (first seen 09:06; gate entry missed, first seen at parking 14:25)"
+  },
+  {
+   "id": "A7",
+   "rules": [
+    "R5"
+   ],
+   "level": "Medium",
+   "zone": "front_door",
+   "window": [
+    "16:20",
+    "16:37"
+   ],
+   "what": "Package left at the front door for over 10 min with no one near"
+  },
+  {
+   "id": "A8",
+   "rules": [
+    "R6"
+   ],
+   "level": "High",
+   "zone": null,
+   "window": [
+    "20:10",
+    "20:15"
+   ],
+   "what": "Telemetry lost on 3 consecutive frames"
+  },
+  {
+   "id": "A9",
+   "rules": [
+    "R7"
+   ],
+   "level": "Critical",
+   "zone": "main_gate",
+   "window": [
+    "22:30",
+    "22:50"
+   ],
+   "what": "Main gate left open at night"
+  }
+ ],
+ "expected_info_not_alert": [
+  {
+   "what": "Night guard at 03:06 and 23:16: known, in window, short dwell",
+   "rule": "R1 downgraded"
+  },
+  {
+   "what": "White Toyota Innova arriving 08:31 and leaving 18:34",
+   "rule": "known vehicle"
+  },
+  {
+   "what": "White Tata Ace delivery 10:40 to 11:05",
+   "rule": "known vehicle"
+  },
+  {
+   "what": "Blue Ford F150 first entry 09:05",
+   "rule": "unknown vehicle, single visit"
+  },
+  {
+   "what": "Brown dog in backyard 13:15",
+   "rule": "animal"
+  }
+ ]
+}
