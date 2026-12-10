@@ -2,26 +2,26 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box} body{margin:0;background:transparent;color:#E7EBF3;font-family:Inter,sans-serif}
+*{box-sizing:border-box} body{margin:0;background:transparent;color:#E6EAEE;font-family:Inter,sans-serif}
 .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
-.card{background:linear-gradient(180deg,#121B2E,#0E1524);border:1px solid #1E2A40;border-radius:16px;padding:14px 16px;position:relative;overflow:hidden}
+.card{background:#101418;border:1px solid #1F262D;border-radius:4px;padding:14px 16px;position:relative;overflow:hidden}
 .ctrl{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.btn{background:#16223A;border:1px solid #26365A;color:#E7EBF3;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:Inter}
-.btn:hover{border-color:#22D3EE;color:#22D3EE}
-.btn.play{background:linear-gradient(135deg,#22D3EE,#A78BFA);color:#07101E;border:none;min-width:96px}
-.spd{display:flex;background:#0E1524;border:1px solid #26365A;border-radius:10px;overflow:hidden}
-.spd span{padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#8B95AB}
-.spd span.on{background:#1C2A47;color:#22D3EE}
-.clock{font-family:'JetBrains Mono';font-size:28px;font-weight:600;letter-spacing:1px;margin-left:auto}
+.btn{background:#13181D;border:1px solid #2A323B;color:#E6EAEE;border-radius:3px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:Inter}
+.btn:hover{border-color:#5AA9FF;color:#5AA9FF}
+.btn.play{background:#5AA9FF;color:#07101E;border:none;min-width:96px}
+.spd{display:flex;background:#101418;border:1px solid #2A323B;border-radius:3px;overflow:hidden}
+.spd span{padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#8A949E}
+.spd span.on{background:#1A2027;color:#5AA9FF}
+.clock{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;letter-spacing:1px;margin-left:auto}
 .night{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1A1F45;color:#B7B4FF;border:1px solid #2E3270}
 .day{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#2A2410;color:#FFD583;border:1px solid #5A4813}
 .track{position:relative;height:34px;margin:4px 0 10px}
-.track input{width:100%;position:absolute;top:10px;accent-color:#22D3EE}
+.track input{width:100%;position:absolute;top:10px;accent-color:#5AA9FF}
 .tick{position:absolute;top:0;width:3px;height:12px;border-radius:2px;cursor:pointer}
-.hours{display:flex;justify-content:space-between;color:#5D6883;font-size:10px;font-family:'JetBrains Mono';margin-top:-6px}
+.hours{display:flex;justify-content:space-between;color:#5C6670;font-size:10px;font-family:'JetBrains Mono',monospace;margin-top:-6px}
 svg text{font-family:Inter}
 .mapwrap{position:relative}
-.nightveil{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,0.0),rgba(10,14,40,0.55));pointer-events:none;transition:opacity .6s}
+.nightveil{position:absolute;inset:0;border-radius:3px;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,0.0),rgba(10,14,40,0.55));pointer-events:none;transition:opacity .6s}
 .drone{transition:transform .45s cubic-bezier(.4,.1,.2,1)}
 .scan{animation:spin 2.2s linear infinite;transform-origin:0 0}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -29,26 +29,26 @@ svg text{font-family:Inter}
 @keyframes zp{0%,100%{opacity:.55}50%{opacity:1}}
 .row{display:flex;gap:14px;align-items:center}
 .mode{font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
-.kv{color:#8B95AB;font-size:12px}.kv b{color:#E7EBF3;font-size:14px;display:block;margin-top:2px}
-.frame{font-family:'JetBrains Mono';font-size:14px;line-height:1.55;background:#0A1020;border:1px solid #1E2A40;border-radius:12px;padding:12px 14px;min-height:74px;margin-top:10px}
-.frame .id{color:#5D6883;font-size:11px;display:block;margin-bottom:4px}
+.kv{color:#8A949E;font-size:12px}.kv b{color:#E6EAEE;font-size:14px;display:block;margin-top:2px}
+.frame{font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.55;background:#0B0E11;border:1px solid #1F262D;border-radius:3px;padding:12px 14px;min-height:74px;margin-top:10px}
+.frame .id{color:#5C6670;font-size:11px;display:block;margin-bottom:4px}
 .dets{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .det{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#132744;border:1px solid #1F3E66;color:#9DD6FF}
-.sec{color:#8B95AB;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
-.al{display:grid;grid-template-columns:4px 1fr;background:#0E1524;border:1px solid #1E2A40;border-radius:10px;margin-bottom:7px;overflow:hidden;animation:slide .35s ease}
+.sec{color:#8A949E;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
+.al{display:grid;grid-template-columns:4px 1fr;background:#101418;border:1px solid #1F262D;border-radius:3px;margin-bottom:7px;overflow:hidden;animation:slide .35s ease}
 @keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 .al .s{box-shadow:0 0 12px currentColor}
 .al .b{padding:8px 11px;font-size:13px;font-weight:600}
-.al .m{color:#8B95AB;font-size:11px;font-weight:500;margin-top:2px}
-.log{font-family:'JetBrains Mono';font-size:12px;color:#C8D0E0;max-height:150px;overflow:hidden}
-.log div{padding:4px 0;border-bottom:1px dashed #1A2540}
-.log .t{color:#22D3EE;margin-right:8px}
-.toast{position:absolute;right:16px;top:16px;max-width:330px;padding:12px 14px;border-radius:12px;background:#1B0F14;border:1px solid #FF4D5E;color:#FFD3D8;font-weight:700;font-size:13px;box-shadow:0 0 30px rgba(255,77,94,.35);opacity:0;transform:translateY(-10px);transition:all .35s;pointer-events:none;z-index:5}
+.al .m{color:#8A949E;font-size:11px;font-weight:500;margin-top:2px}
+.log{font-family:'JetBrains Mono',monospace;font-size:12px;color:#C3CBD3;max-height:150px;overflow:hidden}
+.log div{padding:4px 0;border-bottom:1px dashed #1E252C}
+.log .t{color:#5AA9FF;margin-right:8px}
+.toast{position:absolute;right:16px;top:16px;max-width:330px;padding:12px 14px;border-radius:3px;background:#1B0F14;border:1px solid #FF4B4B;color:#FFD3D8;font-weight:700;font-size:13px;box-shadow:none;opacity:0;transform:translateY(-10px);transition:all .35s;pointer-events:none;z-index:5}
 .toast.show{opacity:1;transform:none}
 .jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.jump span{font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;background:#121B2E;border:1px solid #26365A;cursor:pointer}
-.jump span:hover{border-color:#22D3EE}
-.legend{display:flex;gap:14px;color:#8B95AB;font-size:11px;margin-top:6px;flex-wrap:wrap}
+.jump span{font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;background:#13181D;border:1px solid #2A323B;cursor:pointer}
+.jump span:hover{border-color:#5AA9FF}
+.legend{display:flex;gap:14px;color:#8A949E;font-size:11px;margin-top:6px;flex-wrap:wrap}
 @media (max-width: 900px){ .wrap{grid-template-columns:1fr} .clock{font-size:22px;margin-left:0} .ctrl{gap:6px} }
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 </style></head>
@@ -67,17 +67,17 @@ svg text{font-family:Inter}
     <div class="toast" id="toast"></div>
     <svg id="map" viewBox="0 0 640 420" width="100%"></svg>
     <div class="nightveil" id="veil"></div>
-    <div class="legend"><span><i style="background:#22D3EE"></i>zone watched in last 7 min</span><span><i style="background:#3A4766"></i>fading = not seen recently</span><span><i style="background:#FF4D5E"></i>restricted zone</span><span>▲ drone</span></div>
+    <div class="legend"><span><i style="background:#5AA9FF"></i>zone watched in last 7 min</span><span><i style="background:#39424B"></i>fading = not seen recently</span><span><i style="background:#FF4B4B"></i>restricted zone</span><span>▲ drone</span></div>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <div class="row"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" stroke="#1E2A40" stroke-width="8" fill="none"/><circle id="bat" cx="37" cy="37" r="30" stroke="#34D399" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 37 37)"/><text id="batt" x="37" y="42" text-anchor="middle" fill="#E7EBF3" font-size="15" font-weight="800">100</text></svg>
+      <div class="row"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" stroke="#1F262D" stroke-width="8" fill="none"/><circle id="bat" cx="37" cy="37" r="30" stroke="#3DDC84" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 37 37)"/><text id="batt" x="37" y="42" text-anchor="middle" fill="#E6EAEE" font-size="15" font-weight="800">100</text></svg>
         <div><div class="kv">Battery</div><div id="mode" class="mode">PATROL</div></div></div>
-      <div class="kv">Zone<b id="zone">—</b></div><div class="kv">GPS<b id="gps" style="font-family:'JetBrains Mono';font-size:12px">—</b></div>
+      <div class="kv">Zone<b id="zone">—</b></div><div class="kv">GPS<b id="gps" style="font-family:'JetBrains Mono',monospace;font-size:12px">—</b></div>
     </div>
     <div class="frame" id="frame"><span class="id" id="fid"></span><span id="ftext"></span></div>
     <div class="dets" id="dets"></div>
-    <div class="sec">Alerts so far <span id="acount" style="color:#E7EBF3"></span></div>
+    <div class="sec">Alerts so far <span id="acount" style="color:#E6EAEE"></span></div>
     <div id="alerts"></div>
     <div class="sec">Agent log</div>
     <div class="log" id="log"></div>
@@ -86,9 +86,9 @@ svg text{font-family:Inter}
 <div class="jump" id="jump"></div>
 <script>
 const D = __DATA__;
-const LC = {Critical:'#FF4D5E',High:'#FF8A3D',Medium:'#FFC53D',Info:'#8B93A7'};
+const LC = {Critical:'#FF4B4B',High:'#FF8A3D',Medium:'#F2C94C',Info:'#8B93A7'};
 const ICON = {person:'🧍',car:'🚗',truck:'🛻',van:'🚐',bike:'🏍️',animal:'🐕',package:'📦',bag:'👜',condition:'🔥'};
-const MODEC = {PATROL:['#0F2E2A','#34D399'],TRACK:['#2E1A0B','#FF8A3D'],RTD:['#2E0E14','#FF4D5E'],DOCKED:['#1A2033','#8B95AB']};
+const MODEC = {PATROL:['#0F2E2A','#3DDC84'],TRACK:['#2E1A0B','#FF8A3D'],RTD:['#2E0E14','#FF4B4B'],DOCKED:['#1A2033','#8A949E']};
 const R = D.records, N = R.length;
 let i = 0, playing = false, speed = 4, timer = null, lastAlertCount = 0;
 const $ = id => document.getElementById(id);
@@ -99,20 +99,20 @@ const svg = $('map'), NS='http://www.w3.org/2000/svg';
 const el = (n,a,p) => {const e=document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); (p||svg).appendChild(e); return e;};
 const Z = D.zones, keys = Object.keys(Z);
 const xs = keys.map(k=>Z[k].x).concat([D.dock.x]), ys = keys.map(k=>Z[k].y).concat([D.dock.y]);
-el('rect',{x:30,y:28,width:580,height:364,rx:22,fill:'#0A1222',stroke:'#24324D','stroke-width':2,'stroke-dasharray':'8 6'});
-el('text',{x:44,y:52,fill:'#5D6883','font-size':12,'font-weight':700}).textContent='PERIMETER · ' + D.site.toUpperCase();
+el('rect',{x:30,y:28,width:580,height:364,rx:4,fill:'#0C1014',stroke:'#2A323B','stroke-width':2,'stroke-dasharray':'8 6'});
+el('text',{x:44,y:52,fill:'#5C6670','font-size':12,'font-weight':700}).textContent='PERIMETER · ' + D.site.toUpperCase();
 const zoneEls = {};
 keys.forEach(k=>{
   const z=Z[k], g=el('g',{});
   if (z.restricted) el('circle',{cx:z.x,cy:z.y,r:44,fill:'rgba(255,77,94,0.07)',stroke:'rgba(255,77,94,0.45)','stroke-dasharray':'4 4'},g);
-  const c=el('circle',{cx:z.x,cy:z.y,r:30,fill:'#13213A',stroke:'#22D3EE','stroke-width':2},g);
-  const t=el('text',{x:z.x,y:z.y+52,'text-anchor':'middle',fill:'#C8D0E0','font-size':13,'font-weight':600},g); t.textContent=z.label;
-  const age=el('text',{x:z.x,y:z.y+68,'text-anchor':'middle',fill:'#5D6883','font-size':10},g);
+  const c=el('circle',{cx:z.x,cy:z.y,r:30,fill:'#0F1419',stroke:'#5AA9FF','stroke-width':2},g);
+  const t=el('text',{x:z.x,y:z.y+52,'text-anchor':'middle',fill:'#C3CBD3','font-size':13,'font-weight':600},g); t.textContent=z.label;
+  const age=el('text',{x:z.x,y:z.y+68,'text-anchor':'middle',fill:'#5C6670','font-size':10},g);
   const obj=el('text',{x:z.x,y:z.y+8,'text-anchor':'middle','font-size':22},g);
   zoneEls[k]={c,age,obj};
 });
-el('rect',{x:D.dock.x-18,y:D.dock.y-12,width:36,height:24,rx:6,fill:'#1A2033',stroke:'#8B95AB'});
-el('text',{x:D.dock.x,y:D.dock.y+4,'text-anchor':'middle',fill:'#8B95AB','font-size':10,'font-weight':700}).textContent='DOCK';
+el('rect',{x:D.dock.x-18,y:D.dock.y-12,width:36,height:24,rx:6,fill:'#1A2033',stroke:'#8A949E'});
+el('text',{x:D.dock.x,y:D.dock.y+4,'text-anchor':'middle',fill:'#8A949E','font-size':10,'font-weight':700}).textContent='DOCK';
 const drone = el('g',{class:'drone'});
 const scan = el('g',{class:'scan'},drone);
 el('path',{d:'M0 0 L46 -14 A48 48 0 0 1 46 14 Z',fill:'rgba(34,211,238,0.18)'},scan);
@@ -152,21 +152,21 @@ function render(prevI){
     const ls = lastSeen[k], e = zoneEls[k];
     const age = ls==null ? 999 : now - tmin(ls);
     const fresh = Math.max(0.12, 1 - age/45);
-    e.c.setAttribute('stroke', age<=7 ? '#22D3EE' : '#3A4766'); e.c.setAttribute('stroke-opacity', fresh);
-    e.c.setAttribute('fill', k===r.zone ? '#173458' : '#13213A');
+    e.c.setAttribute('stroke', age<=7 ? '#5AA9FF' : '#39424B'); e.c.setAttribute('stroke-opacity', fresh);
+    e.c.setAttribute('fill', k===r.zone ? '#173458' : '#0F1419');
     e.age.textContent = ls==null ? 'not yet seen' : (age<1 ? 'watching now' : `seen ${Math.round(age)} min ago`);
-    e.age.setAttribute('fill', age>=30 ? '#FF8A3D' : '#5D6883');
+    e.age.setAttribute('fill', age>=30 ? '#FF8A3D' : '#5C6670');
     e.obj.textContent = (k===r.zone && detsHere.length) ? detsHere.map(d=>ICON[d.kind]||'•').join('') : '';
     e.c.classList.toggle('pulse', k===r.zone && detsHere.length>0);
   });
   // telemetry
   const b = r.bat; $('batt').textContent = b===null ? '—' : Math.round(b);
   $('bat').setAttribute('stroke-dashoffset', b===null ? 188.5 : 188.5*(1-b/100));
-  $('bat').setAttribute('stroke', b===null ? '#FF4D5E' : b<25 ? '#FF4D5E' : b<50 ? '#FFC53D' : '#34D399');
+  $('bat').setAttribute('stroke', b===null ? '#FF4B4B' : b<25 ? '#FF4B4B' : b<50 ? '#F2C94C' : '#3DDC84');
   const mc = MODEC[r.mode] || MODEC.PATROL; $('mode').textContent = r.mode; $('mode').style.background=mc[0]; $('mode').style.color=mc[1];
   $('zone').textContent = r.zone ? Z[r.zone].label : 'dock (charging)';
   $('gps').textContent = r.lat===null ? (r.type==='frame' ? 'LOST' : '—') : `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`;
-  $('gps').style.color = (r.lat===null && r.type==='frame') ? '#FF4D5E' : '';
+  $('gps').style.color = (r.lat===null && r.type==='frame') ? '#FF4B4B' : '';
   $('fid').textContent = r.id + ' · ' + (r.type==='frame' ? 'video frame' : 'telemetry heartbeat');
   $('ftext').textContent = r.desc || 'Drone docked: charging, no video.';
   $('dets').innerHTML = detsHere.map(d=>`<span class="det">${ICON[d.kind]||''} ${d.label}</span>`).join('');
