@@ -20,7 +20,7 @@ The frame index (`data/index.db`) is included. To rebuild everything from scratc
 python -m agent.generate_data      # simulate the 9 days and their ground truth
 python -m agent.build_index        # run the agent over every day, write data/index.db
 python -m agent.evaluate_alerts    # score alerts against ground truth
-python -m pytest -q tests          # 49 checks
+python -m pytest -q tests          # 61 checks
 ```
 
 Optional: set `GEMINI_API_KEY` (and `GEMINI_MODEL`, default `gemini-4-hydrogen`) to enable the

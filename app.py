@@ -11,7 +11,6 @@ from pathlib import Path
 import altair as alt
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 import yaml
 
 import ui
@@ -431,7 +430,7 @@ def page_replay() -> None:
                 'drone hasn\'t looked at them recently: watch everything go dim while it charges at 03:13.</span></div>',
                 unsafe_allow_html=True)
     tpl = (ROOT / "assets" / "replay.html").read_text()
-    components.html(tpl.replace("__DATA__", json.dumps(data)), height=880, scrolling=False)
+    st.iframe(tpl.replace("__DATA__", json.dumps(data)), height=880)   # our own template and data only
 
 
 def page_alerts() -> None:
@@ -614,6 +613,10 @@ when the drone sees the entity is gone.</li>
 <li><b>Judgement.</b> Rules R1–R9 raise evidence-graded alerts. Known entities are downgraded only inside their
 schedule; "unusual" on its own is context, not an alarm.</li>
 <li><b>Index.</b> Everything is written to a SQLite frame index that this dashboard and the question box read.</li>
+<li><b>Questions.</b> A keyword router answers what it can, exactly and for free. Anything else goes to Gemini with
+the day's alerts, objects, logs and charging periods. Its answer is shown only if every cited ID exists, every time
+appears in the index, and each sentence matches the lines it cites. One failed check earns one corrected retry;
+otherwise the agent falls back and says why.</li>
 </ol></div>""", unsafe_allow_html=True)
     cfg = yaml.safe_load((ROOT / "config" / "rules.yaml").read_text())["rules"]
     rules = [("R1", "Person on site at night (22:00–05:00)", "Medium"),
