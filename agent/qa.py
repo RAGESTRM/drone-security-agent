@@ -114,6 +114,29 @@ def match_entity(idx: Index, day: str, q: str) -> dict | None:
     return best if best_score >= 1 and best and (best["make"] or best["descriptor"] or best_score >= 2) else None
 
 
+def _visit_status(idx: Index, day: str, events: list[dict]) -> dict:
+    """Say, per event, whether its visit matched a known entity or raised an alert.
+    Without this, 'was the night guard here?' would list a lookalike that set off an alert."""
+    known = {l["ts"]: l["text"] for l in idx.logs(day, kinds=["known"])}
+    alerts = idx.alerts(day)
+    out = {}
+    for e in events:
+        if not e.get("entity_id"):
+            continue
+        for v in idx.visits(day, e["entity_id"]):
+            if v["start"] <= e["ts"] <= (v["last_seen"] or v["start"]):
+                k = known.get(v["start"])
+                hit = [a for a in alerts if a["entity_id"] == e["entity_id"]
+                       and v["start"] <= a["first_ts"] <= (v["last_seen"] or v["start"])]
+                if k:
+                    name = re.sub(r"^Known(?: vehicle)?: ", "", k).split(" (")[0].split(" at ")[0]
+                    out[id(e)] = f"  ✔ known: {name}"
+                elif hit:
+                    out[id(e)] = f"  ⚠ {hit[0]['alert_id']} {hit[0]['level']}: not a known match"
+                break
+    return out
+
+
 def _fmt_det(r: dict) -> str:
     zone = ZONES.get(r["zone"], {}).get("label", r["zone"])
     act = f", {r['action'].replace('_', ' ')}" if r.get("action") else ""
@@ -207,8 +230,9 @@ def answer(idx: Index, day: str, question: str, max_rows: int = 12) -> Answer:
         last[key] = r
     frames = [r["record_id"] for r in rows]
     what = ", ".join(kinds) if kinds else (ent["label"] if ent else "objects")
+    status = _visit_status(idx, day, events)
     lines = [_fmt_det(e) + (f" (+{e['_n'] - 1} more frames to {e['_end'][11:16]})" if e["_n"] > 1 else "")
-             for e in events[:max_rows]]
+             + status.get(id(e), "") for e in events[:max_rows]]
     more = f"\n...and {len(events) - max_rows} more" if len(events) > max_rows else ""
     linked = ""
     if ent:
