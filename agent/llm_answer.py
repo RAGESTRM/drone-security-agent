@@ -80,29 +80,50 @@ def call_gemini(prompt: str) -> str:
         except Exception:
             model = "gemini-4-hydrogen"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    resp = requests.post(url, params={"key": _key()}, timeout=25, json={
+    resp = requests.post(url, params={"key": _key()}, timeout=40, json={
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 400}})
-    resp.raise_for_status()
-    return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        # Thinking models spend part of the output budget on hidden reasoning, so leave room.
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 4096}})
+    if resp.status_code != 200:
+        raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:160]}")
+    data = resp.json()
+    cands = data.get("candidates") or []
+    if not cands:
+        raise RuntimeError(f"Gemini returned no candidates ({str(data.get('promptFeedback', ''))[:120]})")
+    parts = (cands[0].get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    if not text.strip():
+        raise RuntimeError(f"Gemini returned no text (finishReason {cands[0].get('finishReason')})")
+    return text.strip()
+
+
+def _fallback(base: Answer, why: str) -> Answer:
+    base.note = why
+    return base
 
 
 def llm_answer(idx: Index, day: str, question: str, caller=None) -> Answer:
     base = answer(idx, day, question)
     if base.intent not in ("no_record", "search"):
+        base.note = "Answered by the keyword router (no Gemini call needed)."
         return base                                   # the router understood it: exact and free
     caller = caller or call_gemini
     if caller is call_gemini and not _key():
-        return base
+        return _fallback(base, "Gemini not used: no GEMINI_API_KEY found in the app's secrets.")
     context, ids = build_context(idx, day, question)
     try:
         text = caller(PROMPT.format(day=day, context=context, question=question))
-    except Exception:
-        return base                                   # rate limit, network, bad key: fail safe
+    except Exception as exc:                          # rate limit, network, bad key: fail safe
+        msg = str(exc).replace(_key() or "\u0000", "***")
+        return _fallback(base, f"Gemini call failed, showing the router's answer instead: {msg[:220]}")
     if text.lower().startswith("no record"):
-        return Answer("No record of that in today's index.", intent="no_record", filters=base.filters)
+        return Answer("No record of that in today's index.", intent="no_record", filters=base.filters,
+                      note="Gemini read the index context and found nothing relevant.")
     cited = _ID.findall(text)
-    if not cited or any(c not in ids for c in cited):
-        return base                                   # uncited or invented frame IDs: rejected
-    return Answer(text + "\n\n(phrased by Gemini, checked against the cited frames)",
-                  frames=list(dict.fromkeys(cited)), intent="llm", filters=base.filters)
+    if not cited:
+        return _fallback(base, "Gemini's answer cited no frame IDs, so it was rejected.")
+    bad = [c for c in cited if c not in ids]
+    if bad:
+        return _fallback(base, f"Gemini cited frames that aren't in the context ({', '.join(bad[:5])}), so it was rejected.")
+    return Answer(text, frames=list(dict.fromkeys(cited)), intent="llm", filters=base.filters,
+                  note="Phrased by Gemini from the index; every cited frame was checked.")

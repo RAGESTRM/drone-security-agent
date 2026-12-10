@@ -37,6 +37,7 @@ class Answer:
     rows: list[dict] = field(default_factory=list)
     intent: str = ""
     filters: dict = field(default_factory=dict)
+    note: str = ""          # how the answer was produced (e.g. why Gemini was or wasn't used)
 
 
 def _hhmm(h: str, m: str | None, ampm: str | None) -> str:
