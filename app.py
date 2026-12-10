@@ -132,12 +132,15 @@ def page_overview() -> None:
                           f"{s['escalated']} sent to Gemini · {s['uncertain']} uncertain", "🎞️"), unsafe_allow_html=True)
 
     saved = load_json("data/summaries.json") or {}
+    by_gemini = day in saved
     summary = saved.get(day) or (
         f"{s['alerts']} alerts across {s['frames']:,} frames. Most serious: "
         f"\"{sorted(alerts, key=lambda a: ['Medium', 'High', 'Critical'].index(a['level']))[-1]['title']}\"."
         if alerts else "A routine day: every sighting matched normal activity or a known entity.")
-    st.markdown(f'<div class="panel" style="margin-top:16px"><h3>🧠 Agent summary <span class="hint">one sentence for '
-                f'the shift handover</span></h3><div style="font-size:1.05rem;line-height:1.55">{ui.esc(summary)}</div>'
+    hint = ("written by Gemini from the day's alerts and objects · every time and count checked against the index"
+            if by_gemini else "one sentence for the shift handover")
+    st.markdown(f'<div class="panel" style="margin-top:16px"><h3>🧠 Agent summary <span class="hint">{hint}'
+                f'</span></h3><div style="font-size:1.05rem;line-height:1.55">{ui.esc(summary)}</div>'
                 f'</div>', unsafe_allow_html=True)
 
     left, right = st.columns([2.1, 1])

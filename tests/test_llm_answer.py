@@ -1,0 +1,45 @@
+"""Block 10 checks: Gemini answers are used only when they cite real frames from the context."""
+import pytest
+
+from agent.index import Index, build
+from agent.llm_answer import llm_answer
+from agent.pipeline import default_baseline, load, run_day
+
+DAY = "2026-12-10"
+
+
+@pytest.fixture(scope="module")
+def idx(tmp_path_factory):
+    db = tmp_path_factory.mktemp("idx") / "index.db"
+    build(db, {DAY: run_day(load("incident_day.json"), default_baseline())})
+    return Index(db)
+
+
+def test_router_questions_never_call_the_llm(idx):
+    calls = []
+    a = llm_answer(idx, DAY, "show all truck events", caller=lambda p: calls.append(p) or "x")
+    assert not calls and a.intent == "list"
+
+
+def test_cited_real_frames_are_accepted(idx):
+    a = llm_answer(idx, DAY, "did anything odd happen while the drone was charging?",
+                   caller=lambda p: "Yes: a person in a high-vis vest stood at the fence at 01:07 [F0079].")
+    assert a.intent == "llm" and a.frames == ["F0079"]
+
+
+def test_invented_frame_ids_are_rejected(idx):
+    a = llm_answer(idx, DAY, "did anything odd happen while the drone was charging?",
+                   caller=lambda p: "Yes, a burglar climbed over at 02:00 [F9999].")
+    assert a.intent != "llm"
+
+
+def test_uncited_answers_are_rejected(idx):
+    a = llm_answer(idx, DAY, "did anything odd happen while the drone was charging?",
+                   caller=lambda p: "Yes, someone was there.")
+    assert a.intent != "llm"
+
+
+def test_llm_failure_falls_back_to_router(idx):
+    def boom(p):
+        raise RuntimeError("429")
+    assert llm_answer(idx, DAY, "was there a helicopter", caller=boom).intent == "no_record"

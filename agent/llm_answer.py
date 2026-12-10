@@ -1,0 +1,108 @@
+"""Gemini-backed answers for questions the keyword router can't map (Block 10, optional).
+
+Order of work for every question:
+  1. The keyword router answers first. If it understood the question, that answer is used:
+     it is free, instant and exact.
+  2. Only if the router found nothing structured ("no_record" or a plain text search), the
+     agent gathers context from the index (alerts, entities, the day's log, matching frames,
+     each line tagged with its frame ID) and asks Gemini to answer FROM THAT CONTEXT ONLY.
+  3. The reply is checked before it is shown (item E): it must cite frame IDs, and every
+     cited ID must exist in the context it was given. Otherwise it is rejected and the
+     router's answer is shown instead. So Gemini can phrase an answer, but it cannot invent
+     an event.
+
+Any failure (no key, rate limit, network, bad reply) falls back to the router silently.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+
+from .index import Index
+from .qa import Answer, answer
+
+PROMPT = """You are the analyst for a drone security system watching one property.
+Answer the operator's question using ONLY the context lines below. Each line ends with the
+frame ID it comes from, in square brackets. Rules:
+- Cite the frame IDs that support each point, in square brackets, e.g. [F0447].
+- If the context does not contain the answer, reply exactly: No record of that in today's index.
+- Do not guess, do not add events, keep it under 120 words, plain text.
+
+Context for {day}:
+{context}
+
+Question: {question}
+Answer:"""
+
+_ID = re.compile(r"\b[FT]\d{4}\b")
+
+
+def _key() -> str | None:
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        try:
+            import streamlit as st
+            key = st.secrets.get("GEMINI_API_KEY")
+        except Exception:
+            key = None
+    return key
+
+
+def build_context(idx: Index, day: str, question: str, max_lines: int = 120) -> tuple[str, set[str]]:
+    lines: list[str] = []
+    for a in idx.alerts(day):
+        ids = ", ".join(o["record_id"] for o in a["observed"][:3])
+        lines.append(f"ALERT {a['level']} {a['first_ts'][11:16]}: {a['title']} ({a['confidence']} confidence) [{ids}]")
+    for e in idx.entities(day):
+        vs = idx.visits(day, e["entity_id"])
+        first = vs[0]["frames"][0] if vs and vs[0]["frames"] else ""
+        lines.append(f"ENTITY {e['label']} ({e['kind']}): {e['visits']} visit(s), first seen {e['first_seen'][11:16]}, "
+                     f"last seen {e['last_seen'][11:16]} [{first}]")
+    for l in idx.logs(day):
+        lines.append(f"LOG {l['ts'][11:16]}: {l['text']} [{l['record_id']}]")
+    words = [w for w in re.findall(r"[a-z0-9\-]+", question.lower()) if len(w) > 3]
+    for h in (idx.search(day, " ".join(words[:2])) if words else [])[:20]:
+        lines.append(f"FRAME {h['ts'][11:16]} {h['zone']}: {h['description']} [{h['record_id']}]")
+    lines = lines[:max_lines]
+    ids = set(_ID.findall("\n".join(lines)))
+    return "\n".join(lines), ids
+
+
+def call_gemini(prompt: str) -> str:
+    import requests
+
+    model = os.environ.get("GEMINI_MODEL")
+    if not model:
+        try:
+            import streamlit as st
+            model = st.secrets.get("GEMINI_MODEL", "gemini-4-hydrogen")
+        except Exception:
+            model = "gemini-4-hydrogen"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    resp = requests.post(url, params={"key": _key()}, timeout=25, json={
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 400}})
+    resp.raise_for_status()
+    return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+
+def llm_answer(idx: Index, day: str, question: str, caller=None) -> Answer:
+    base = answer(idx, day, question)
+    if base.intent not in ("no_record", "search"):
+        return base                                   # the router understood it: exact and free
+    caller = caller or call_gemini
+    if caller is call_gemini and not _key():
+        return base
+    context, ids = build_context(idx, day, question)
+    try:
+        text = caller(PROMPT.format(day=day, context=context, question=question))
+    except Exception:
+        return base                                   # rate limit, network, bad key: fail safe
+    if text.lower().startswith("no record"):
+        return Answer("No record of that in today's index.", intent="no_record", filters=base.filters)
+    cited = _ID.findall(text)
+    if not cited or any(c not in ids for c in cited):
+        return base                                   # uncited or invented frame IDs: rejected
+    return Answer(text + "\n\n(phrased by Gemini, checked against the cited frames)",
+                  frames=list(dict.fromkeys(cited)), intent="llm", filters=base.filters)
