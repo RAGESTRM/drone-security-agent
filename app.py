@@ -42,17 +42,28 @@ else:
 
 
 @st.cache_resource
-def get_index() -> Index:
+def _get_index(mtime: float) -> Index:
     if not DB.exists():
         from agent import build_index
         build_index.main()
     return Index(DB)
 
 
+def get_index() -> Index:
+    """Re-open the index when data/index.db is replaced by a new upload."""
+    return _get_index(DB.stat().st_mtime if DB.exists() else 0.0)
+
+
 @st.cache_data
-def load_json(rel: str):
+def _load_json(rel: str, mtime: float):
     p = ROOT / rel
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def load_json(rel: str):
+    """Cached read that refreshes whenever the file changes (the mtime is part of the cache key)."""
+    p = ROOT / rel
+    return _load_json(rel, p.stat().st_mtime if p.exists() else 0.0)
 
 
 idx = get_index()
