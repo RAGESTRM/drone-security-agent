@@ -371,10 +371,12 @@ class RuleEngine:
         if gap >= r9["min_unobserved_min"]:
             if not self._coverage_alerted:
                 self._coverage_alerted = True
-                unseen = [zlabel(z) for z, t in self._zone_last_seen.items()
-                          if (_t(ts) - _t(t)).total_seconds() / 60 >= 30]
+                floor = r9.get("list_zones_unseen_min", 15)
+                gaps = {z: (_t(ts) - _t(t)).total_seconds() / 60 for z, t in self._zone_last_seen.items()}
+                unseen = [zlabel(z) for z, g in gaps.items() if g >= floor]
+                shortest = min(g for g in gaps.values() if g >= floor)
                 self._hit(f"system:coverage:{ts}", "R9", r9["level"],
-                          f"Coverage gap: {len(unseen)} of {len(ZONES)} zones unwatched for 30+ min "
+                          f"Coverage gap: {len(unseen)} of {len(ZONES)} zones unwatched for {int(shortest)}+ min "
                           f"(longest {round(gap)} min), {_hm(ts)}",
                           ts, None, rec["record_id"],
                           f"{_hm(ts)} drone {rec.get('mode', '').lower() or 'status'}; zones not observed since "
