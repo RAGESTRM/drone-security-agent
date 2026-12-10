@@ -391,11 +391,12 @@ def page_ask() -> None:
         st.session_state._last_pill = pick
     st.session_state.setdefault("history", [])
     if q:
-        try:
-            from agent.llm_answer import llm_answer   # Block 10 (optional)
-            ans = llm_answer(idx, day, q)
-        except Exception:
-            ans = answer(idx, day, q)
+        with st.spinner("Searching the index… (asking Gemini if the keyword router can't answer; up to a minute)"):
+            try:
+                from agent.llm_answer import llm_answer   # Block 10 (optional)
+                ans = llm_answer(idx, day, q)
+            except Exception:
+                ans = answer(idx, day, q)
         st.session_state.history.insert(0, (day, q, ans))
     shown = [h for h in st.session_state.history if h[0] == day][:8]
     if not shown:
