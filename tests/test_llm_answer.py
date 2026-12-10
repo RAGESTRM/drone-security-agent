@@ -61,3 +61,15 @@ def test_unusual_dock_is_flagged(idx):
     odd = [l for l in ctx.splitlines() if l.startswith("DOCK") and "UNUSUAL" in l]
     assert len(odd) == 1 and odd[0].startswith("DOCK 03:14")      # the low-battery return
     assert "low battery" in odd[0] and "Coverage gap" in odd[0]
+
+
+def test_invented_id_is_repaired_once(idx):
+    replies = iter(["The drone charged at 22:44 [T1090].", "The drone charged at 22:44 [T0061]."])
+    a = llm_answer(idx, DAY, "did anything odd happen while the drone was charging?", caller=lambda p: next(replies))
+    assert a.intent == "llm" and a.frames == ["T0061"] and "corrected on retry" in a.note
+
+
+def test_invented_id_twice_is_rejected(idx):
+    a = llm_answer(idx, DAY, "did anything odd happen while the drone was charging?",
+                   caller=lambda p: "The drone charged at 22:44 [T1090].")
+    assert a.intent != "llm" and "twice" in a.note
