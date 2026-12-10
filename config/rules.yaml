@@ -43,6 +43,7 @@ rules:
     # CHANGED from 30 to 45 min: on normal nights a routine charging break already leaves
     # zones unseen for up to 37 min (measured on all 7 normal days). 30 would fire every night.
     min_unobserved_min: 45
+    list_zones_unseen_min: 15   # zones unseen this long are named in the alert (the title used to say a fixed "30+")
     night_only: true
     level: Medium
 
