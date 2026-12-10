@@ -407,6 +407,8 @@ def page_ask() -> None:
         with st.chat_message("assistant", avatar="🛰️"):
             st.code(ans.text, language=None, wrap_lines=True)
             cited = list(dict.fromkeys(ans.frames))
+            if getattr(ans, "note", ""):
+                st.caption(("✨ " if ans.intent == "llm" else "ℹ️ ") + ans.note)
             if getattr(ans, "intent", "") == "no_record":
                 st.caption("No matching record in the index, so no answer was invented.")
             elif cited:
