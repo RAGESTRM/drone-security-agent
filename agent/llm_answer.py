@@ -79,7 +79,7 @@ def build_context(idx: Index, day: str, question: str, max_lines: int = 70) -> t
         odd += [f"alert during dock: {a['title']} [{a['observed'][0]['record_id']}]" for a in during if a["observed"]]
         tag = "UNUSUAL: " + "; ".join(odd) + ". " if odd else ""
         after = (f" First frame after: {d['next_zone']}, {d['next_description'][:60]} [{d['next_frame']}]"
-                 if d["next_frame"] else "")
+                 if d["next_frame"] and odd else "")    # routine docks carry one ID only, so IDs don't get blended
         lines.append(f"DOCK {d['start'][11:16]}-{end}: {tag}Drone docked and charging, camera off "
                      f"[{d['record_id']}].{after}")
     for e in idx.entities(day):
@@ -192,7 +192,23 @@ def llm_answer(idx: Index, day: str, question: str, caller=None) -> Answer:
     if not cited:
         return _fallback(base, "Gemini's answer cited no frame IDs, so it was rejected.")
     bad = [c for c in cited if c not in ids]
-    if bad:
-        return _fallback(base, f"Gemini cited frames that aren't in the context ({', '.join(bad[:5])}), so it was rejected.")
+    repaired = False
+    if bad:                                           # one repair attempt, telling Gemini exactly what was wrong
+        fix = (PROMPT.format(day=day, context=context, question=question) + " " + text +
+               f"\n\nCORRECTION: your answer cited {', '.join(bad[:5])}, which do not appear in the context. "
+               "Rewrite the answer citing only IDs copied exactly from the context lines.\nAnswer:")
+        try:
+            text = caller(fix)
+        except Exception as exc:
+            return _fallback(base, f"Gemini cited IDs not in the context ({', '.join(bad[:5])}); the retry failed: "
+                                   f"{str(exc).replace(_key() or chr(0), '***')[:160]}")
+        cited = _ID.findall(text)
+        still = [c for c in cited if c not in ids]
+        if not cited or still:
+            return _fallback(base, f"Gemini cited IDs not in the context ({', '.join((still or bad)[:5])}) twice, "
+                                   "so the answer was rejected.")
+        repaired = True
     return Answer(text, frames=list(dict.fromkeys(cited)), intent="llm", filters=base.filters,
-                  note="Phrased by Gemini from the index; every cited frame was checked.")
+                  note=("Phrased by Gemini from the index; every cited frame was checked"
+                        + (f" (first draft cited {', '.join(bad[:3])}, which doesn't exist; corrected on retry)."
+                           if repaired else ".")))
