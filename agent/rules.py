@@ -287,6 +287,12 @@ class RuleEngine:
         else:
             self._note_info(ts, f"Unknown vehicle: {ent.label} at {zlabel(zone)}, {_hm(ts)} (first visit today).",
                             rid, "vehicle")
+            r10 = self.cfg["rules"].get("R10_night_vehicle")
+            if r10 and is_night(ts):        # by day a first-time vehicle is usually a delivery; at night it needs a look
+                note = (f"Matches '{known['name']}' but {reason}." if status == "outside" else None)
+                self._hit(f"entity:{ent.id}:night", "R10", r10["level"],
+                          f"Unknown vehicle at night: {ent.label} at {zlabel(zone)}, {_hm(ts)}", ts, zone, rid, obs,
+                          f"Unregistered vehicle on site at night ({ent.label}), not seen earlier today", ent, note)
 
     def _object_rules(self, ev, ent, v, zone, ts, rid, obs) -> None:
         r5 = self.cfg["rules"]["R5_unattended_object"]
