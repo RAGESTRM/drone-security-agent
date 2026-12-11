@@ -1,4 +1,6 @@
-# Drone Security Analyst Agent
+# ARGUS PANOPTES: Drone Security Analyst Agent
+
+Named after the hundred-eyed watchman of Greek myth, who fell when every eye closed at once; rule R9 alerts on exactly that.
 
 A prototype agent that watches a property through a docked drone. It reads the drone's
 telemetry and video frames (simulated as text descriptions), recognises objects and activity,
@@ -20,7 +22,7 @@ The frame index (`data/index.db`) is included. To rebuild everything from scratc
 python -m agent.generate_data      # simulate the 9 days and their ground truth
 python -m agent.build_index        # run the agent over every day, write data/index.db
 python -m agent.evaluate_alerts    # score alerts against ground truth
-python -m pytest -q tests          # 61 checks
+python -m pytest -q tests          # 69 checks
 ```
 
 Optional: set `GEMINI_API_KEY` (and `GEMINI_MODEL`, default `gemini-4-hydrogen`) to enable the

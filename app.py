@@ -1,10 +1,11 @@
-"""SENTINEL: Drone Security Analyst Agent dashboard.
+"""ARGUS PANOPTES: Drone Security Analyst Agent dashboard.
 
 Reads the frame index built by `python -m agent.build_index` (data/index.db).
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -23,7 +24,7 @@ DB = ROOT / "data" / "index.db"
 DAY_NAMES = {"2026-12-10": "Thu 10 Dec · incident day", "2026-12-11": "Fri 11 Dec · held-out day"}
 KNOWN = yaml.safe_load((ROOT / "config" / "known_entities.yaml").read_text())["known_entities"]
 
-st.set_page_config(page_title="SENTINEL · Drone Security Analyst", page_icon="🛰️", layout="wide",
+st.set_page_config(page_title="ARGUS PANOPTES · Drone Security Analyst", page_icon="🛰️", layout="wide",
                    initial_sidebar_state="collapsed")
 st.markdown(ui.CSS, unsafe_allow_html=True)
 
@@ -34,10 +35,10 @@ _THEME = lambda: {"config": {
     "legend": {"labelColor": "#C8D0E0", "titleColor": "#8B95AB", "labelFont": "Inter", "titleFont": "Inter"},
     "title": {"color": "#E7EBF3", "font": "Inter"}}}
 if hasattr(alt, "theme"):
-    alt.theme.register("sentinel", enable=True)(_THEME)
+    alt.theme.register("argus", enable=True)(_THEME)
 else:
-    alt.themes.register("sentinel", _THEME)
-    alt.themes.enable("sentinel")
+    alt.themes.register("argus", _THEME)
+    alt.themes.enable("argus")
 
 
 @st.cache_resource
@@ -102,8 +103,8 @@ def brand_bar(title: str, subtitle: str) -> str:
     left, right = st.columns([4, 1.1], vertical_alignment="center")
     with left:
         st.markdown(f"""
-<div class="brand"><div class="logo"><div class="mark">◭</div>
-<div><div class="name">SENTINEL</div><div class="sub">{ui.esc(title)} · {ui.esc(subtitle)}</div></div></div>
+<div class="brand"><div class="logo"><div class="mark">◉</div>
+<div><div class="name">ARGUS PANOPTES</div><div class="sub">{ui.esc(title)} · {ui.esc(subtitle)}</div></div></div>
 <div class="chips"><span class="chip"><span class="dot live" style="background:#3DDC84"></span>DRN-01 · online</span>
 <span class="chip">{ui.esc(PROPERTY['site_name'].replace(' (simulated)', ''))} · sim</span>{status}
 <span class="chip">{s['frames']:,} frames</span>
@@ -600,10 +601,120 @@ def page_ask() -> None:
                             unsafe_allow_html=True)
 
 
+TRY_EXAMPLES = {
+    "Intruder at night": ("backyard", "02:10", 0.5, "man in black hoodie crouching by the wall, looking around"),
+    "Loitering 5 min": ("main_gate", "00:20", 5.0, "person in grey hoodie standing near the gate, looking around"),
+    "Gate left open": ("main_gate", "23:40", 0.5, "gate left wide open, no one around"),
+    "Smoke": ("garage", "14:00", 0.5, "grey smoke coming out of the garage roof"),
+    "Guard, on schedule": ("perimeter_fence", "23:10", 1.0, "guard in high-vis vest walking along the fence"),
+    "Guard, wrong hour": ("perimeter_fence", "01:30", 1.0, "guard in high-vis vest walking along the fence"),
+    "Manager's car": ("parking", "08:40", 0.5, "white Toyota Innova parked"),
+    "Hinglish": ("backyard", "01:00", 0.5, "do bande diwar ke paas khade hai"),
+}
+
+
+def _try_fill() -> None:
+    pick = st.session_state.get("tf_example")
+    if pick in TRY_EXAMPLES:
+        z, t, m, txt = TRY_EXAMPLES[pick]
+        st.session_state.tf_zone, st.session_state.tf_min, st.session_state.tf_text = z, m, txt
+        st.session_state.tf_time = dt.time(int(t[:2]), int(t[3:]))
+        st.session_state.pop("tf_result", None)      # a new example clears the last result
+
+
+@st.cache_resource(show_spinner=False)
+def _try_baseline():
+    from agent.pipeline import default_baseline
+    return default_baseline()
+
+
+def page_try() -> None:
+    from agent.llm_answer import _key
+    from agent.tryframe import TRY_DAY, run_frame
+    st.markdown('<div class="brand"><div class="logo"><div class="mark">◉</div><div><div class="name">ARGUS PANOPTES'
+                '</div><div class="sub">Try a frame · type what the drone sees; the real agent judges it</div></div></div>'
+                '<div class="chips"><span class="chip">same parser, memory and rules as the stored days</span></div></div>',
+                unsafe_allow_html=True)
+    st.session_state.setdefault("tf_zone", "backyard")
+    st.session_state.setdefault("tf_time", dt.time(2, 10))
+    st.session_state.setdefault("tf_min", 0.5)
+    st.session_state.setdefault("tf_text", TRY_EXAMPLES["Intruder at night"][3])
+    has_key = bool(_key())
+    left, right = st.columns([1, 1.45], gap="small")
+    with left:
+        box = panel("tryin", "Frame", "pick an example or write your own")
+        box.pills("Examples", list(TRY_EXAMPLES), key="tf_example", on_change=_try_fill, label_visibility="collapsed")
+        c1, c2 = box.columns(2)
+        c1.selectbox("Zone", list(ZONES), key="tf_zone", format_func=zl)
+        c2.time_input("Time (IST)", key="tf_time", step=300)
+        box.slider("Seen for", 0.5, 10.0, step=0.5, key="tf_min", format="%.1f min",
+                   help="The frame repeats every 30 s, the drone's tracking rate, so rules that need time can fire.")
+        box.text_area("What the drone sees", key="tf_text", height=110, max_chars=300)
+        use_llm = box.toggle("Use Gemini for words the rules can't read", value=has_key, disabled=not has_key,
+                             help=None if has_key else "No Gemini key on this server: unclear words are flagged 'uncertain'.")
+        if box.button("▶  Run the agent", type="primary", width="stretch"):
+            text = (st.session_state.tf_text or "").strip()
+            if not text:
+                st.warning("Type what the drone sees first.")
+            else:
+                with st.spinner("Reading the frame…"):
+                    st.session_state.tf_result = run_frame(
+                        st.session_state.tf_zone, st.session_state.tf_time.strftime("%H:%M"), text,
+                        st.session_state.tf_min, _try_baseline(), use_llm=use_llm)
+        box.caption(f"Runs as {day_label(TRY_DAY)}, so weekday schedules for known people and vehicles apply. "
+                    "Nothing you type is stored.")
+    with right:
+        r = st.session_state.get("tf_result")
+        if not r:
+            box = panel("tryout", "Result")
+            box.markdown('<div style="color:#8A949E;font-size:0.86rem">Pick an example or type a frame, then press '
+                         '<b>Run the agent</b>.</div>', unsafe_allow_html=True)
+            return
+        rec = r["records"][0]
+        box = panel("tryread", "1 · What the agent read",
+                    f"{rec['zone'].replace('_', ' ')} · {rec['ts'][11:16]} · {len(r['records'])} frame(s)")
+        if r["detections"]:
+            box.dataframe(pd.DataFrame([{"Type": d.kind, "Label": d.label, "Colour": d.colour or "",
+                                         "Action": d.action or d.condition or "",
+                                         "Read by": "Gemini" if d.parser == "llm" else "rules"}
+                                        for d in r["detections"]]), hide_index=True, width="stretch")
+        else:
+            box.markdown('<div style="color:#8A949E;font-size:0.84rem">No object found.</div>', unsafe_allow_html=True)
+        if r["llm_used"]:
+            note = "✨ The rules couldn't read every word, so those words went to Gemini (one call)."
+        elif r["escalated"] and r["uncertain"]:
+            why = f" ({r['llm_error'][:120]})" if r.get("llm_error") else ""
+            note = ("⚠ Words the rules couldn't read were flagged **uncertain** for a human"
+                    + (" (Gemini off)." if not use_llm else f"; Gemini didn't help{why}."))
+        else:
+            note = "✔ The rules understood every word: no Gemini call, no cost."
+        box.markdown(note)
+        if r["unexplained"]:
+            box.caption("Words the rules didn't explain: " + "; ".join(f"“{u}”" for u in r["unexplained"]))
+        box = panel("tryjudge", "2 · Judgement", "alerts with evidence, or why there is none")
+        for a in r["alerts"]:
+            box.markdown(ui.alert_html(a), unsafe_allow_html=True)
+        if not r["alerts"]:
+            lines = [i["text"] for i in r["info"]] + [c["title"] for c in r["context"]]
+            box.markdown('<div class="ok" style="font-size:0.86rem">✔ No alert.</div>', unsafe_allow_html=True)
+            for t in lines:
+                box.markdown(f'<div class="ev">{ui.esc(t)}</div>', unsafe_allow_html=True)
+            if not lines:
+                box.caption("Nothing here breaks a rule at this place and time.")
+        box.caption("From a single typed frame, rules that need a day of context can't fire: a repeat visit (R3), "
+                    "an unattended package (R5), battery or telemetry (R6), a coverage gap (R9). The rule parser "
+                    "also reads one object per clause, so “a guy dropped a parcel” finds the guy only: a known limit.")
+
+
+
 def page_how() -> None:
     brand_bar("How it works", "architecture, rules and results")
     st.image(str(ROOT / "assets" / "architecture.svg"), width="stretch")
     st.markdown("""
+<div class="panel"><h3>Why the name</h3><div style="font-size:0.88rem;line-height:1.6">In Greek myth, Argus Panoptes
+was the hundred-eyed giant who kept watch for Hera. Hermes defeated him by lulling every eye to sleep at once. This
+Argus has a rule for exactly that moment: R9 raises an alert when every zone has gone unwatched too long, for example
+while the drone charges at night.</div></div>
 <div class="panel"><h3>The agent loop, one record at a time</h3>
 <ol style="margin:0;padding-left:20px;line-height:1.7">
 <li><b>Perception.</b> A rule parser reads every frame (negations, synonyms, make and model). Only clauses it can't
@@ -654,6 +765,7 @@ pages = [
     st.Page(page_frames, title="Frame index", icon=":material/manage_search:", url_path="frames"),
     st.Page(page_entities, title="Entities", icon=":material/hub:", url_path="entities"),
     st.Page(page_ask, title="Ask the agent", icon=":material/forum:", url_path="ask"),
+    st.Page(page_try, title="Try a frame", icon=":material/science:", url_path="try"),
     st.Page(page_how, title="How it works", icon=":material/schema:", url_path="how"),
 ]
 PAGES = {p.url_path or "overview": p for p in pages}
