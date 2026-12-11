@@ -265,42 +265,53 @@ class LLMParser:
         "main gate means the gate is open). Text may be informal Indian English or Hinglish. Frames:\n"
     )
 
-    def __init__(self, model: str | None = None, batch: int = 40):
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
-        self.key = os.environ.get("GEMINI_API_KEY")
+    def __init__(self, model: str | None = None, batch: int = 40, caller=None):
+        self.model = model
         self.batch = batch
+        self.caller = caller          # tests pass a fake; live calls use the hardened Gemini helper
 
     def available(self) -> bool:
-        return bool(self.key)
+        if self.caller is not None:
+            return True
+        from .llm_answer import _key  # imported here: llm_answer imports this module's neighbours
+        return bool(_key())
+
+    @staticmethod
+    def _json_list(text: str) -> list:
+        """Models sometimes wrap JSON in ```fences``` or add a sentence; take the outermost list."""
+        text = text.strip()
+        if text.startswith("```"):
+            text = text.strip("`").split("\n", 1)[-1]
+        start, end = text.find("["), text.rfind("]")
+        if start < 0 or end < start:
+            raise ValueError("Gemini reply held no JSON list")
+        return json.loads(text[start:end + 1])
 
     def parse_many(self, recs: list[dict]) -> dict[str, list[Detection]]:
-        import requests  # imported here so the rule-based app never needs it
-
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        if self.caller is not None:
+            call = self.caller
+        else:
+            from .llm_answer import call_gemini   # retries, thinking settings, backup models
+            call = call_gemini
         out: dict[str, list[Detection]] = {}
         frames = [r for r in recs if r.get("description")]
         for start in range(0, len(frames), self.batch):
             chunk = frames[start:start + self.batch]
             lines = "\n".join(f"{r['record_id']} [{(r.get('zone') or 'unknown').replace('_', ' ')}]: "
                               f"{r['description']}" for r in chunk)
-            body = {"contents": [{"parts": [{"text": self.PROMPT + lines}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-            resp = requests.post(url, params={"key": self.key}, json=body, timeout=60)
-            resp.raise_for_status()
-            text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
             by_id = {r["record_id"]: r for r in chunk}
-            for item in json.loads(text):
+            for item in self._json_list(call(self.PROMPT + lines)):
                 rec = by_id.get(item.get("record_id"))
                 if not rec:
                     continue
                 out[rec["record_id"]] = [
                     Detection(record_id=rec["record_id"], ts=rec["ts"], zone=rec.get("zone"),
-                              kind=d.get("kind", "unknown"),
+                              kind=d.get("kind"),
                               label=" ".join(x for x in [d.get("colour"), d.get("make"), d.get("model") or d.get("kind")] if x),
                               colour=d.get("colour"), make=d.get("make"), model=d.get("model"),
                               descriptor=d.get("descriptor"), action=d.get("action"),
-                              condition=d.get("condition"), source_text=rec["description"])
-                    for d in item.get("detections", [])
+                              condition=d.get("condition"), source_text=rec["description"], confidence=0.8)
+                    for d in item.get("detections", []) if d.get("kind") in KINDS   # unknown kinds are dropped
                 ]
         return out
 
