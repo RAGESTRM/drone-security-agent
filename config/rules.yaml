@@ -39,6 +39,10 @@ rules:
     level: Info
     hour_window: 2                   # compare against normal days within +/- 2 hours
     max_normal_count: 0              # unusual = never seen there at that time on normal days
+  R10_night_vehicle:
+    # ADDED Fri 11 Dec: a first-time unknown vehicle at night was only logged, not alerted (found while testing
+    # Try a frame). By day a first visit is usually a delivery, so this rule is night-only.
+    level: Medium
   R9_coverage_gap:
     # CHANGED from 30 to 45 min: on normal nights a routine charging break already leaves
     # zones unseen for up to 37 min (measured on all 7 normal days). 30 would fire every night.
@@ -66,3 +70,4 @@ actions:
   R7: "Raise alarm; call emergency services if confirmed"
   R8: "Review clip; confirm whether this is expected"
   R9: "Coverage gap: send guard on foot patrol until the drone is back"
+  R10: "Check vehicle against visitor log; send guard to the vehicle; keep drone on it"
