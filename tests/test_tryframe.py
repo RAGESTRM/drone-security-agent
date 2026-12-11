@@ -62,3 +62,17 @@ def test_gemini_reply_in_fences_is_parsed_and_unknown_kinds_dropped():
     got = fake.parse_many([{"record_id": "U0001", "ts": "2026-12-10T01:00:00", "zone": "backyard",
                             "description": "koi hai"}])
     assert [d.kind for d in got["U0001"]] == ["person"]
+
+
+def test_unknown_vehicle_at_night_alerts_but_not_by_day(base):
+    night = run_frame("parking", "02:30", "black Mahindra Bolero parked with lights off", 0.5, base, use_llm=False)
+    day = run_frame("parking", "10:00", "black Mahindra Bolero parked", 0.5, base, use_llm=False)
+    assert [(a["level"], a["rules"]) for a in night["alerts"]] == [("Medium", ["R10"])]
+    assert night["alerts"][0]["actions"]                       # every alert carries an action
+    assert not day["alerts"]                                   # by day a first visit is usually a delivery
+
+
+def test_known_vehicle_outside_its_window_at_night_alerts_with_a_note(base):
+    r = run_frame("parking", "02:30", "white Toyota Innova parked", 0.5, base, use_llm=False)
+    assert r["alerts"] and "R10" in r["alerts"][0]["rules"]
+    assert any("Site manager" in n for n in r["alerts"][0]["notes"])
