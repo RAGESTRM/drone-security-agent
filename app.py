@@ -722,7 +722,7 @@ while the drone charges at night.</div></div>
 explain go to Gemini, so the LLM is used on a small share of frames and never on routine ones.</li>
 <li><b>Memory.</b> The tracker matches detections to entities, counts visits and measures dwell. A visit ends only
 when the drone sees the entity is gone.</li>
-<li><b>Judgement.</b> Rules R1–R9 raise evidence-graded alerts. Known entities are downgraded only inside their
+<li><b>Judgement.</b> Rules R1–R10 raise evidence-graded alerts. Known entities are downgraded only inside their
 schedule; "unusual" on its own is context, not an alarm.</li>
 <li><b>Index.</b> Everything is written to a SQLite frame index that this dashboard and the question box read.</li>
 <li><b>Questions.</b> A keyword router answers what it can, exactly and for free. Anything else goes to Gemini with
@@ -739,7 +739,8 @@ otherwise the agent falls back and says why.</li>
              ("R6", "Battery < 25%, or telemetry lost on 3 frames", "High"),
              ("R7", "Smoke, fire, or gate left open at night", "Critical"),
              ("R8", "Never seen there at that time on 7 normal days", "Info (context)"),
-             ("R9", f"Zones unwatched ≥ {cfg['R9_coverage_gap']['min_unobserved_min']} min at night", "Medium")]
+             ("R9", f"Zones unwatched ≥ {cfg['R9_coverage_gap']['min_unobserved_min']} min at night", "Medium"),
+             ("R10", "Unknown vehicle, first visit, at night", "Medium")]
     st.markdown('<div class="panel"><h3>Alert rules <span class="hint">thresholds live in config/rules.yaml</span></h3>'
                 + "".join(f'<div class="ev"><span class="t">{r}</span>{ui.esc(w)} <span class="ids">→ {l}</span></div>'
                           for r, w, l in rules) + "</div>", unsafe_allow_html=True)

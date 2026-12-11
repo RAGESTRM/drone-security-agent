@@ -10,7 +10,7 @@ KIND_ICON = {"person": "🧍", "car": "🚗", "truck": "🛻", "van": "🚐", "b
              "package": "📦", "bag": "👜", "condition": "🔥"}
 RULE_NAMES = {"R1": "Person at night", "R2": "Loitering", "R3": "Repeat unknown vehicle",
               "R4": "Restricted zone after hours", "R5": "Unattended object", "R6": "Drone safety",
-              "R7": "Hazard", "R8": "Unusual vs normal days", "R9": "Coverage gap"}
+              "R7": "Hazard", "R8": "Unusual vs normal days", "R9": "Coverage gap", "R10": "Unknown vehicle at night"}
 
 CSS = """
 <style>
