@@ -7,7 +7,7 @@ telemetry and video frames (simulated as text descriptions), recognises objects 
 remembers entities across the day, raises evidence-graded security and safety alerts, and
 indexes every frame so it can be queried by time, object, zone or entity.
 
-Built by Kristen Cyril for the FlytBase Agentic AI Engineer assignment, December 2026.
+Built by Kristen Cyril, December 2026.
 
 ## Run it
 
