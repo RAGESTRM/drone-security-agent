@@ -195,6 +195,45 @@ div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:3px
 div[data-baseweb="select"] > div { border-radius:3px !important; background:#0C1014 !important; }
 div[data-testid="stChatInput"] textarea { font-size:0.9rem; }
 .stTabs [data-baseweb="tab-list"] { gap: 4px; }
+
+/* phone menu drawer (Streamlit turns the top nav into a sidebar on small screens) */
+section[data-testid="stSidebar"] { background:#07090B !important; border-right:1px solid var(--line); }
+[data-testid="stSidebarNav"]::before { content:"◉  ARGUS PANOPTES"; display:block; font-weight:800; letter-spacing:0.16em;
+    font-size:0.82rem; color:var(--text); padding:2px 14px 14px; margin-bottom:10px; border-bottom:1px solid var(--line); }
+[data-testid="stSidebarNavItems"] { gap:2px; }
+a[data-testid="stSidebarNavLink"] { min-height:46px; border-radius:2px; padding:0 12px; border-left:3px solid transparent; }
+a[data-testid="stSidebarNavLink"] p { text-transform:uppercase; letter-spacing:0.08em; font-size:0.8rem !important;
+    font-weight:600; color:#AEB8C2; }
+a[data-testid="stSidebarNavLink"][aria-current="page"] { background:#18202A; border-left-color:var(--blue); }
+a[data-testid="stSidebarNavLink"][aria-current="page"] p { color:var(--text); }
+a[data-testid="stSidebarNavLink"]:hover { background:#13181D; }
+
+/* phones and narrow windows */
+@media (max-width: 760px) {
+  .block-container { padding-left:0.75rem; padding-right:0.75rem; padding-top:3.4rem; }
+  .brand { flex-direction:column; align-items:flex-start; gap:10px; padding:10px 12px; }
+  .brand .name { font-size:0.95rem; letter-spacing:0.12em; white-space:nowrap; }
+  .brand .sub { font-size:0.64rem; }
+  .chips { gap:4px; }
+  .chip { font-size:0.6rem; padding:3px 7px; white-space:normal; }
+  .hud { height:400px; }
+  .hud .desc { left:9%; right:9%; font-size:0.95rem; }
+  .hud .frame { left:7%; right:7%; }
+  .hud .tl, .hud .tr, .hud .bl, .hud .br { font-size:0.66rem; }
+  .hud .tabs { top:54px; } .hud .tabs span { font-size:0.58rem; padding:2px 6px; }
+  .hud .scale { display:none; }
+  .log .row { grid-template-columns: 42px 62px 1fr; gap:6px; font-size:0.7rem; }
+  .grid2 { grid-template-columns: 1fr; gap:10px; }
+  .arow { grid-template-columns: 20px 84px 1fr; font-size:0.8rem; }
+  .meter { width:70px; }
+  .alert .top { flex-wrap:wrap; }
+  .ents { grid-template-columns: 1fr; }
+}
+/* on phones the command centre leads with the alerts, then the frame viewer, then drone status */
+@media (max-width: 640px) {
+  .st-key-cc_top [data-testid="stHorizontalBlock"] > div:nth-child(3) { order:-2; }
+  .st-key-cc_top [data-testid="stHorizontalBlock"] > div:nth-child(2) { order:-1; }
+}
 </style>
 """
 

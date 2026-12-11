@@ -180,7 +180,8 @@ def page_overview() -> None:
     st.session_state.setdefault("acked", set())
 
     det = pd.DataFrame(idx.detections(day))
-    left, mid, right = st.columns([1.05, 2.55, 1.2], gap="small")
+    top_row = st.container(key="cc_top")            # keyed so phones can reorder its columns
+    left, mid, right = top_row.columns([1.05, 2.55, 1.2], gap="small")
 
     # ---- right: alert picker drives the whole page ----
     with right:
